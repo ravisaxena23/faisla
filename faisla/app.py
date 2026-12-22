@@ -5,9 +5,12 @@ import os
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
+from fastapi import Request as WebRequest
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .extract.base import Extractor, ExtractorError
 from .extract.gemini import GeminiExtractor
@@ -16,23 +19,39 @@ from .parser import ParseError
 from .pipeline import Result, run
 
 STATIC = Path(__file__).parent / "static"
-app = FastAPI(title="Faisla")
+# The built-in API docs load scripts from another site, which the page policy forbids.
+app = FastAPI(title="Faisla", docs_url=None, redoc_url=None)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+# Stops another website from reaching this local app through DNS rebinding.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+                               "img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+}
+
+
+@app.middleware("http")
+async def add_headers(request: WebRequest, call_next) -> Response:
+    response = await call_next(request)
+    response.headers.update(HEADERS)
+    return response
 
 
 class Request(BaseModel):
     chat: str = Field(max_length=1_000_000)
     extractor: Literal["rules", "gemini"] = "rules"
     nights: int = Field(default=3, ge=1, le=30)
+    days: int = Field(default=60, ge=1, le=3650)
+    people: int | None = Field(default=None, ge=1, le=1024)
 
 
 @app.get("/", include_in_schema=False)
 def page() -> FileResponse:
     return FileResponse(STATIC / "index.html")
-
-
-@app.get("/api/sample", include_in_schema=False)
-def sample() -> FileResponse:
-    return FileResponse(STATIC / "sample.txt", media_type="text/plain; charset=utf-8")
 
 
 @app.get("/api/status")
@@ -44,7 +63,7 @@ def status() -> dict[str, bool]:
 def decide(req: Request) -> Result:
     try:
         extractor: Extractor = RulesExtractor() if req.extractor == "rules" else GeminiExtractor()
-        return run(req.chat, extractor, req.nights)
+        return run(req.chat, extractor, req.nights, req.days, req.people)
     except ParseError as e:
         raise HTTPException(422, str(e)) from e
     except ExtractorError as e:

@@ -3,11 +3,11 @@ from fastapi.testclient import TestClient
 
 from faisla.app import app
 
-web = TestClient(app)
+web = TestClient(app, base_url="http://127.0.0.1")
 
 
 def test_sample_chat_end_to_end():
-    r = web.post("/api/decide", json={"chat": web.get("/api/sample").text}).json()
+    r = web.post("/api/decide", json={"chat": web.get("/static/sample.txt").text}).json()
     plan = r["plan"]
     names = r["members"]
     by_name = {names[p]: s for p, s in r["ledger"]["stands"].items()}
