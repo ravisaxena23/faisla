@@ -38,12 +38,14 @@ Only the extractor uses a model. Everything after it is ordinary, tested code.
 | Latest message wins, history kept | Ask the model for the final view | Changes of mind are visible | Sarcasm posted last can win |
 | Second-hand claims never beat a person's own words | Treat all alike | "Dev can do 20k" is not Dev agreeing | Needs a follow-up question |
 | Export file | Live WhatsApp bot | No unofficial API, no account risk, no standing access to a chat | Manual export |
+| Ask for the group size | Trust the export | An export can miss silent members, and silence is not agreement | One more thing to type |
+| Look back 60 days | Read everything | Old trips would mix with this one | A decision made earlier is missed unless changed |
 | No database | Save chats | The safest private chat is one we never stored | No history between runs |
 
 ## Privacy
 
 Members become P1, P2 and so on before a model call, and phone numbers and emails
-are masked. Nicknames that match no member name are **not** caught. Chats are held
+are masked. Nicknames that match no part of a member's name are **not** caught. Chats are held
 in memory for one request only.
 
 ## At larger scale

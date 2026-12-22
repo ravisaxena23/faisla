@@ -1,0 +1,21 @@
+# Work log
+
+What was done, by whom, and what was learned. Newest first. Add an entry after each session.
+Commits hold the detail.
+
+## 22 Dec 2026, session 2: review and team setup
+
+- **Asked by:** Ravi. **Work by:** Claude (Opus 5.6).
+- Tried to break the first version and confirmed nine problems. Fixed in `1bbeb68` and `2b2b8be`.
+- Set up `AGENTS.md`, make targets, the private-data scan and CI in `b83b18a`.
+- **Learned:** passing tests hid the worst bug. Every test chat had only people who had
+  spoken, so nobody noticed that silent members were missing.
+- **Not done:** live Gemini run, independent review, CI on GitHub (written, not yet run there).
+
+## 22 Dec 2026, session 1: first version
+
+- **Asked by:** Ravi, who chose the problem and the track. **Work by:** Claude (Opus 5.6).
+- Rules and design, then reader, verifier, ledger, planner, extractors, evals and page:
+  `4bd250d` to `f79f56f`.
+- **Learned:** the evals found a date bug that unit tests had missed.
+- Detail: `docs/ai-sessions/2026-12-22-first-build.md`.

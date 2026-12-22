@@ -11,9 +11,8 @@ can say what was decided.
 ## Run it
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e '.[dev]'
-uvicorn faisla.app:app
+make setup
+make run
 ```
 
 Open http://127.0.0.1:8000 and choose **Use sample chat**. This works offline.
@@ -40,7 +39,8 @@ The model never decides anything. See [docs/DESIGN.md](docs/DESIGN.md).
 - The verifier cannot tell a yes from a no (0 of 16 caught). See [docs/EVALS.md](docs/EVALS.md).
 - Gemini has been tested only against a fake server.
 - The offline rules miss sarcasm and mixed sentences, and know only 18 places.
-- Nicknames that match no member name are sent to Gemini as they are.
+- Nicknames that match no part of a member's name are sent to Gemini as they are.
+- An export may not show every member, so you have to enter the group size.
 - Voice notes, photos and polls are skipped. The page says how many.
 - It treats a quoted cost as the whole trip cost.
 - It is a local app with no login. Do not put it on the internet as it is.
@@ -48,9 +48,17 @@ The model never decides anything. See [docs/DESIGN.md](docs/DESIGN.md).
 ## Tests
 
 ```bash
-pytest -q
-python -m evals.run --extractor rules --details
-python -m evals.attack
+make check    # private-data scan, lint, types, tests
+make eval     # accuracy, and attacks on the verifier
 ```
 
-How AI was used: [AI_USAGE.md](AI_USAGE.md).
+## Work on it
+
+| | |
+|---|---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to start |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | Tasks ready to pick up |
+| [AGENTS.md](AGENTS.md) | Rules for people and AI tools |
+| [docs/REVIEW.md](docs/REVIEW.md) | What the code and security review found |
+| [docs/WORKLOG.md](docs/WORKLOG.md) | What was done and learned |
+| [AI_USAGE.md](AI_USAGE.md) | How AI was used |
