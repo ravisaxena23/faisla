@@ -1,0 +1,68 @@
+"""Chat text in, traceable proposal out."""
+from __future__ import annotations
+
+import time
+
+from pydantic import BaseModel
+
+from .extract.base import Extractor
+from .ledger import Ledger, build
+from .models import Checked, Message, Rejected
+from .parser import parse
+from .planner import Plan, make_plan
+from .privacy import Aliases
+from .verify import check_all
+
+
+class Step(BaseModel):
+    name: str
+    detail: str
+    ms: int
+
+
+class Result(BaseModel):
+    members: dict[str, str]  # alias -> name, for display on this machine
+    messages: list[Message]
+    ledger: Ledger
+    plan: Plan
+    rejected: list[Rejected]
+    warnings: list[str]
+    steps: list[Step]
+
+
+def gather(messages: list[Message], extractor: Extractor) -> tuple[list[Checked], list[Rejected], list[Step]]:
+    """Extract, verify, and give a model one chance to correct what failed."""
+    steps: list[Step] = []
+    t = time.perf_counter()
+
+    def step(name: str, detail: str) -> None:
+        nonlocal t
+        now = time.perf_counter()
+        steps.append(Step(name=name, detail=detail, ms=round((now - t) * 1000)))
+        t = now
+
+    claims = extractor.extract(messages)
+    step("Extract", f"{len(claims)} claims from {len(messages)} messages using {extractor.name}")
+    good, bad = check_all(claims, messages)
+    step("Verify", f"{len(good)} accepted, {len(bad)} rejected")
+    if bad and extractor.can_repair:
+        fixed = extractor.extract(messages, bad)
+        known = {c.claim.model_dump_json(exclude={"quote"}) for c in good}
+        more, still_bad = check_all([c for c in fixed if c.model_dump_json(exclude={"quote"}) not in known], messages)
+        good += more
+        bad += still_bad
+        step("Repair", f"{len(more)} more accepted after one retry")
+    return good, bad, steps
+
+
+def run(text: str, extractor: Extractor, nights: int = 3) -> Result:
+    messages, warnings = parse(text)
+    aliases = Aliases(messages)
+    hidden = aliases.hide_all(messages)
+    good, bad, steps = gather(hidden, extractor)
+    ledger = build(list(aliases.to_name), good)
+    plan = make_plan(ledger, nights)
+    plan.message = aliases.show(plan.message)
+    plan.problems = [aliases.show(p) for p in plan.problems]
+    return Result(members=aliases.to_name, messages=messages, ledger=ledger, plan=plan, rejected=bad,
+                  warnings=warnings, steps=steps)
