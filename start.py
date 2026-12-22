@@ -28,7 +28,8 @@ LEAST = (3, 10) if os.name == "nt" else (3, 9)
 
 def works(cmd, least=LEAST):
     try:
-        return subprocess.call(cmd + ["-c", "import sys; sys.exit(sys.version_info < %r)" % (least,)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
+        check = "import sys; sys.exit(sys.version_info < %r)" % (least,)
+        return subprocess.call(cmd + ["-c", check], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
     except OSError:
         return False
 
