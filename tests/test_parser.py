@@ -49,3 +49,9 @@ def test_names_phones_and_emails_are_hidden():
 def test_shared_first_name_is_not_guessed():
     msgs, _ = parse("13/12/26, 21:41 - Asha Rao: hi\n13/12/26, 21:42 - Asha Jain: hi\n13/12/26, 21:43 - Dev: asha ka 12k")
     assert Aliases(msgs).hide(msgs[2].text) == "someone ka 12k"
+
+
+@pytest.mark.parametrize("text", ["10000-15000 per person", "25 26 27 28 29 free hu"])
+def test_budgets_and_dates_are_not_mistaken_for_phone_numbers(text):
+    msgs, _ = parse(f"13/12/26, 21:41 - Asha: {text}")
+    assert Aliases(msgs).hide(text) == text

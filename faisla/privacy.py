@@ -5,7 +5,8 @@ import re
 
 from .models import Message
 
-_PHONE = re.compile(r"(?<!\w)\+?\d[\d\s-]{8,14}\d(?!\w)")
+# Kept narrow on purpose: "10000-15000" is a budget and "25 26 27 28" is a list of dates.
+_PHONE = re.compile(r"\+\d[\d\s-]{8,14}\d(?!\w)|(?<!\w)[6-9]\d{4} ?\d{5}(?!\w)")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 
 
