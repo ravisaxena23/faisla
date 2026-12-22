@@ -21,7 +21,8 @@ Every problem listed was reproduced before it was fixed. Tests are in
 ## Checked, nothing found
 
 - **Injected HTML:** a chat with an `<img onerror>` tag shows as plain text in Chrome.
-- **Known vulnerable packages:** `pip-audit` found none on this date.
+- **Known vulnerable packages:** `pip-audit` found none on Python 3.13 on this date. Python 3.9 support was
+  added later and is different: see `SECURITY.md`.
 - **Bandit:** no findings in `faisla/`.
 - **Keys and phone numbers in git history:** none found by pattern search.
 - **Key handling:** the Gemini key goes in a header, never in a URL or an error message.

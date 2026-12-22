@@ -10,7 +10,7 @@ can say what was decided.
 
 ## Run it
 
-You need Python 3.11 or newer. No API key is needed.
+You need Python 3.9 or newer (3.10 on Windows). 3.10 or newer is better: see [SECURITY.md](SECURITY.md). No API key is needed.
 
 ```bash
 python3 start.py         # opens the page; choose "Use sample chat"
@@ -18,6 +18,7 @@ python3 start.py chat    # try the group bot in the terminal, no Telegram needed
 python3 start.py test    # run every check
 ```
 
+On a Mac you can also double-click `start.command`.
 On Windows, use `py start.py`. For a guided 5-minute test, see [docs/TESTING.md](docs/TESTING.md).
 
 To read chats with Gemini, set a key before starting:

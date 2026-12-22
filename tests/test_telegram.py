@@ -1,6 +1,6 @@
 """The bot against a fake Telegram. No live call is made."""
 import json
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 import httpx
 import pytest
@@ -10,7 +10,7 @@ from faisla.extract.rules import RulesExtractor
 from faisla.telegram import BadToken, Bot
 
 GROUP = -100123
-START = int(datetime(2026, 12, 13, 12, tzinfo=UTC).timestamp())
+START = int(datetime(2026, 12, 13, 12, tzinfo=timezone.utc).timestamp())
 
 
 class Fake:

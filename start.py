@@ -22,26 +22,28 @@ import webbrowser
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VENV = os.path.join(ROOT, ".venv")
 PY = os.path.join(VENV, "Scripts", "python.exe") if os.name == "nt" else os.path.join(VENV, "bin", "python")
-OK = "import sys; sys.exit(sys.version_info < (3, 11))"
+# Python 3.9 gets older packages. One has a flaw that matters only on Windows. See SECURITY.md.
+LEAST = (3, 10) if os.name == "nt" else (3, 9)
 
 
-def works(cmd):
+def works(cmd, least=LEAST):
     try:
-        return subprocess.call(cmd + ["-c", OK], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
+        return subprocess.call(cmd + ["-c", "import sys; sys.exit(sys.version_info < %r)" % (least,)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
     except OSError:
         return False
 
 
 def use_new_python():
-    """Hand over to Python 3.11 or newer when this one is too old."""
-    if sys.version_info >= (3, 11):
+    """Hand over to Python 3.10 or newer if there is one. Python 3.9 will do on Mac and Linux."""
+    if sys.version_info >= (3, 10):
         return
-    for name in ("python3.14", "python3.13", "python3.12", "python3.11", "python3"):
+    for name in ("python3.13", "python3.12", "python3.11", "python3.10", "python3"):
         path = shutil.which(name)
-        if path and works([path]):
+        if path and works([path], (3, 10)):
             sys.exit(subprocess.call([path] + sys.argv))
-    sys.exit("Faisla needs Python 3.11 or newer. This is %d.%d.\n"
-             "Install it from https://www.python.org/downloads/ and run this again." % sys.version_info[:2])
+    if sys.version_info < LEAST:
+        sys.exit("Faisla needs Python %d.%d or newer. This is %d.%d.\n"
+                 "Install it from https://www.python.org/downloads/ and run this again." % (LEAST + sys.version_info[:2]))
 
 
 def install():
@@ -56,7 +58,9 @@ def install():
     print("Setting up. This takes a minute the first time.")
     if not works([PY]):
         venv.create(VENV, with_pip=True, clear=os.path.exists(VENV))
-    if subprocess.call([PY, "-m", "pip", "install", "-q", "--disable-pip-version-check", "-e", ROOT + "[dev]"]):
+    # The pip in Apple's Python is too old to install this project, so it is updated first.
+    pip = [PY, "-m", "pip", "install", "-q", "--disable-pip-version-check"]
+    if subprocess.call(pip + ["--upgrade", "pip"]) or subprocess.call(pip + ["-e", ROOT + "[dev]"]):
         sys.exit("Could not install the packages. Check the internet connection and run this again.")
     with open(mark, "w") as f:
         f.write(want)

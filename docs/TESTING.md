@@ -1,6 +1,7 @@
 # Test Faisla on your own computer
 
-You need Python 3.11 or newer ([download](https://www.python.org/downloads/)). No API key,
+You need Python 3.9 or newer, or 3.10 on Windows ([download](https://www.python.org/downloads/)). Many Macs already
+have it: `python3 --version` shows yours. No API key,
 no Telegram account and no real chat. The first run needs the internet and takes about a minute.
 
 Open a terminal in the `faisla` folder. On Windows, type `py` instead of `python3`.
@@ -8,6 +9,8 @@ Open a terminal in the `faisla` folder. On Windows, type `py` instead of `python
 ## 1. The web page (2 minutes)
 
     python3 start.py
+
+On a Mac you can double-click `start.command` instead. If macOS blocks it, use the command.
 
 Your browser opens. If not, use the address shown in the terminal.
 
@@ -53,7 +56,7 @@ expected. Never post a real chat.
 
 | Message | Fix |
 |---|---|
-| "needs Python 3.11 or newer" | Install it from the link above and run the command again |
+| "needs Python ... or newer" | Install it from the link above and run the command again |
 | "Could not install the packages" | Check the internet connection, or a company proxy |
 | The browser blocked the clipboard | Paste into the box and click **Find the decision** |
 | Something else | Delete the `.venv` folder and run the command again |

@@ -17,5 +17,11 @@ Faisla handles other people's private messages, so treat a leak as the worst bug
 - Anyone holding the bot token can read what the bot reads. Keep it in `.env`.
 - It cannot know whether the group agreed to have its chat read. Ask them.
 
+**Python 3.9:** Faisla runs on it because many Macs have only that, but it gets older packages
+with known flaws. On 22 December 2026 `pip-audit` listed five for Starlette and two for AnyIO
+among the packages the app runs on. Faisla does not use the affected features, except one that
+matters only on Windows, so `start.py` asks for 3.10 there. It is fine for a local try-out. Use
+3.10 or newer for anything longer. The same check on Python 3.13 found nothing.
+
 **Report a problem:** use GitHub's private vulnerability reporting (Security tab), once
 the owner has turned it on. Never attach a real chat. Past findings: `docs/REVIEW.md`.
