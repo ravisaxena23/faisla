@@ -24,8 +24,8 @@ Commits hold the detail.
 - The page now notices an old copy of the app, and the time limit covers the whole run.
 - **First live result:** Gemini 3.5 Flash-Lite read the sample in 12.9 seconds, got the joke right and missed
   three facts. Details in `docs/EVALS.md`. Image models are now left out of the model list.
-- Published on GitHub. The README now leads with the problem, the design, the results and the limits.
-- **Not done:** scoring any model on the evals, Claude or GPT with a real key, `start.py` on Windows, a run in a live Telegram group, or a copy from a live WhatsApp account.
+- Published on GitHub, where the checks also passed on Windows. The README now leads with the problem, the design, the results and the limits.
+- **Not done:** scoring any model on the evals, Claude or GPT with a real key, a run in a live Telegram group, or a copy from a live WhatsApp account.
 
 ## 22 Dec 2026, session 2: review and team setup
 
