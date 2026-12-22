@@ -41,6 +41,7 @@ No MCP servers or other integrations are configured in this repo.
 | "Farhan ka budget 15k" was credited to the sender | End-to-end test on the sample chat | Read who the fact is about |
 | Members who never wrote were left out, so a plan could look agreed | Code review with hostile chats | Real group size needed. Eight more findings are in `docs/REVIEW.md` |
 | A slow model left the page loading for up to 12 minutes with no message | Ravi's first live run | A time limit, a counter, a Stop button and a line per call in the terminal |
+| Picked the newest Gemini model as the default without checking its speed. It timed out | Ravi's live runs, then a search of Google's forum | Default is now 3.6 Flash |
 
 The three request formats were taken from each provider's current docs, not from the
 model's memory.

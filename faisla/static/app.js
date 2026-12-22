@@ -12,7 +12,7 @@ const READERS = {
   claude: {name: 'Claude', company: 'Anthropic', keys: 'https://platform.claude.com/settings/keys'},
   gpt: {name: 'GPT', company: 'OpenAI', keys: 'https://platform.openai.com/api-keys'},
 };
-const VERSION = '4';
+const VERSION = '5';
 const OLD = 'Faisla was updated but the old copy is still running. Stop it in the terminal with Ctrl+C, start it again and refresh this page.';
 // Keys live only here, in this tab's memory. Refreshing or closing the page forgets them.
 const mine = {};

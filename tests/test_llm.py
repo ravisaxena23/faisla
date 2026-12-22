@@ -102,9 +102,10 @@ def test_a_refused_or_cut_off_reply_is_an_error(which, data):
     ("gemini", {"models": [
         {"name": "models/gemini-9-pro", "supportedGenerationMethods": ["generateContent"]},
         {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/gemini-3.6-flash", "supportedGenerationMethods": ["generateContent"]},
         {"name": "models/gemini-9-flash-tts", "supportedGenerationMethods": ["generateContent"]},
         {"name": "models/gemini-embedding-1", "supportedGenerationMethods": ["embedContent"]},
-    ]}, ["gemini-3.8-flash", "gemini-9-pro"]),
+    ]}, ["gemini-3.6-flash", "gemini-9-pro", "gemini-3.8-flash"]),
     ("claude", {"data": [{"id": "claude-opus-5-6"}, {"id": "claude-haiku-5-5"}]}, ["claude-haiku-5-5", "claude-opus-5-6"]),
     ("gpt", {"data": [{"id": "gpt-5.6-sol", "created": 1}, {"id": "gpt-6.3-astra", "created": 3}, {"id": "gpt-4", "created": 0},
                       {"id": "gpt-4o", "created": 0}, {"id": "gpt-9-realtime", "created": 4}, {"id": "whisper-1", "created": 5}]},
@@ -215,3 +216,11 @@ def test_a_reply_that_drips_and_a_long_chat_both_end_on_time():
 def test_page_and_server_versions_match():
     page = web.get("/static/app.js").text
     assert f"const VERSION = '{web.get('/api/status').json()['version']}'" in page
+
+
+def test_a_model_known_to_be_slow_names_a_quicker_one():
+    def hang(request):
+        raise httpx.ReadTimeout("slow")
+    ex = PROVIDERS["gemini"](KEY, "gemini-3.8-flash", client=httpx.Client(transport=httpx.MockTransport(hang)), wait=0)
+    with pytest.raises(ExtractorError, match="Choose gemini-3.6-flash instead"):
+        run(CHAT, ex)

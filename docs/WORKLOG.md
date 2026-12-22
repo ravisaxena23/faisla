@@ -18,8 +18,10 @@ Commits hold the detail.
 - Ravi's first live Gemini run kept loading with no result. The code could wait up to 12 minutes in
   silence. Now one question gets 75 seconds, the page counts and has a Stop button, the terminal shows
   each call, and Gemini 3 and later are asked to think less.
-- A later run passed 250 seconds, most likely an old copy still running after the update. The page now
-  checks the version, and the limit covers the whole run.
+- Gemini 3.8 Flash then timed out at 75 seconds on the 20-message sample. Claude first blamed an old copy
+  of the app and was wrong. Developers have reported the same slowdown with structured replies since late
+  November 2026, so the default is now 3.6 Flash: https://discuss.ai.google.dev/t/207979
+- The page now notices an old copy of the app, and the time limit covers the whole run.
 - **Not done:** any provider with a real key, `start.py` on Windows, a run in a live Telegram group, or a copy from a live WhatsApp account.
 
 ## 22 Dec 2026, session 2: review and team setup

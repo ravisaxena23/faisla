@@ -66,6 +66,7 @@ class ModelExtractor:
     """What the three providers share. A provider fills in the parts below."""
 
     name = company = base = default = ""
+    slow: dict[str, str] = {}  # model -> what to use instead
     can_repair = True
 
     def __init__(self, key: str, model: str = "", client: httpx.Client | None = None, wait: float = 2.0,
@@ -136,6 +137,11 @@ class ModelExtractor:
         except (KeyError, IndexError, TypeError, AttributeError, StopIteration, ValidationError):
             raise ExtractorError(f"{self.name} did not return a list of claims. Try again, or try another model.") from None
 
+    def _advice(self) -> str:
+        if self.model in self.slow:
+            return f"This model is often slow at this job. Choose {self.slow[self.model]} instead."
+        return "Try another model, or look back over fewer days."
+
     def _note(self, what: str, asked: float) -> None:
         """One line in the terminal per call, so a slow provider can be seen. No key and no chat text."""
         print(f"[{self.name}] {self.model}: {what} after {time.monotonic() - asked:.1f}s", flush=True)
@@ -165,7 +171,7 @@ class ModelExtractor:
             except httpx.ReadTimeout:
                 self._note("no answer", asked)
                 raise ExtractorError(f"{self.name} did not finish in {time.monotonic() - began:.0f} seconds. "
-                                     "Try another model, or look back over fewer days.") from None
+                                     + self._advice()) from None
             except httpx.HTTPError as e:
                 self._note(type(e).__name__, asked)
             except ValueError:
@@ -179,7 +185,7 @@ class ModelExtractor:
             if attempt < 2:
                 time.sleep(self.wait * 2**attempt)
         if self.ends - time.monotonic() <= 1:
-            raise ExtractorError(f"{self.name} did not finish in time. Try another model, or look back over fewer days.")
+            raise ExtractorError(f"{self.name} did not finish in time. " + self._advice())
         if code == 429:
             raise ExtractorError(f"{self.name} says this key is over its limit or out of credit (HTTP 429).")
         raise ExtractorError(f"{self.name} is not answering (HTTP {code}). Try later." if code
@@ -187,14 +193,18 @@ class ModelExtractor:
 
 
 class Gemini(ModelExtractor):
-    name, company, default = "Gemini", "Google", "gemini-3.8-flash"
+    # Not 3.8 Flash: since late November 2026 developers report it taking up to a minute or more when a
+    # schema is set, with 3.6 Flash still quick. Ravi's runs timed out on 3.8 too. Worth checking again later.
+    name, company, default = "Gemini", "Google", "gemini-3.6-flash"
     base = "https://generativelanguage.googleapis.com/v1beta"
+    slow = {"gemini-3.8-flash": "gemini-3.6-flash"}
 
     def _headers(self):
         return {"x-goog-api-key": self._key}
 
     def _request(self, text):
-        config: dict = {"responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": SCHEMA}}}
+        # The cap stops a model that starts repeating itself from running for minutes.
+        config: dict = {"maxOutputTokens": 16384, "responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": SCHEMA}}}
         # Copying out facts needs little thinking, and less is faster. Models before Gemini 3 refuse this.
         version = re.match(r"gemini-(\d+)", self.model)
         if version and int(version[1]) >= 3:
