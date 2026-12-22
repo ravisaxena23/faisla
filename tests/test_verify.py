@@ -49,7 +49,7 @@ def test_speaking_for_someone_else_is_marked():
 
 @pytest.mark.parametrize("text,want", [
     ("15k", {15000}), ("15,000", {15000}), ("1.5 lakh", {150000}), ("12-15k", {12000, 15000}),
-    ("15 hazaar", {15000}), ("15 hazar", {15000}), ("P1 15000/-", {15000}), ("1,50,000", {150000}), ("5km", set()),
+    ("15 hazaar", {15000}), ("15 hazar", {15000}), ("P1 15000/-", {15000}), ("1,50,000", {150000}), ("5km", set()), ("Rs.15000", {15000}),
 ])
 def test_amounts(text, want):
     assert want == amounts(text)
