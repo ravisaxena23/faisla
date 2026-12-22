@@ -1,93 +1,106 @@
 # Faisla
 
-*Faisla* means "decision". It reads a WhatsApp group's exported chat and works out
-what the group has agreed, who still has to answer and what is in the way. Every
-fact links to the message it came from.
+[![check](https://github.com/ravisaxena23/faisla/actions/workflows/check.yml/badge.svg)](https://github.com/ravisaxena23/faisla/actions/workflows/check.yml)
 
-**The problem:** a group trip gets argued out over hundreds of Hinglish messages.
-Budgets, dates and vetoes are all in there, people change their minds, and nobody
-can say what was decided.
+**Turns an argued-out group chat into a decision you can trace back to the messages.**
+*Faisla* is Hindi for "decision".
 
-## Run it
+![Faisla says the Manali plan is not agreed yet, because Dev's limit is below the cost, and shows the two messages behind Dev's budget](docs/img/decision.png)
 
-You need Python 3.9 or newer (3.10 on Windows). 3.10 or newer is better: see [SECURITY.md](SECURITY.md). No API key is needed.
+## The problem
 
-```bash
-python3 start.py         # opens the page; choose "Use sample chat"
-python3 start.py chat    # try the group bot in the terminal, no Telegram needed
-python3 start.py test    # run every check
+A group trip gets argued out over hundreds of Hinglish messages. Budgets, dates and vetoes are
+all in there, but people change their minds, answer for each other or say nothing. Nobody can say
+what was agreed.
+
+Asking a model to summarise the chat gives a fluent answer that nobody can check. If it hands one
+person's budget to another, or takes silence for a yes, someone books on it.
+
+## The approach: the model proposes, code decides
+
+```mermaid
+flowchart LR
+  A[WhatsApp export<br>or copied messages] --> B[Parse]
+  T[Telegram group] --> C
+  B --> C[Hide names<br>and phones]
+  C --> D[Extract claims<br>rules, Gemini, Claude or GPT]
+  D --> E{Verify against<br>the message}
+  E -- one retry --> D
+  E --> F[Ledger<br>latest word wins]
+  F --> G[Plan]
+  G --> H[Decision, open questions,<br>draft message]
+  style D fill:#fdf0d5,stroke:#8a5200,color:#17231e
 ```
 
-On a Mac you can also double-click `start.command`.
-On Windows, use `py start.py`. For a guided 5-minute test, see [docs/TESTING.md](docs/TESTING.md).
+Only the highlighted step can use a model. It may return nothing but small claims, each with a
+message number and an exact quote. Ordinary code checks every claim, settles changes of mind and
+works out the plan, so the same claims always give the same decision.
 
-### Use a better reader with your own key
+| Choice | Why | Cost |
+|---|---|---|
+| Exact quote for every claim | Made-up facts fail a string check | A correct but reworded claim is lost |
+| Code writes the plan, not the model | Repeatable, and each step can be tested | More code, fixed claim types |
+| Silence is never a yes | A plan is not ready until the whole group has answered | You type in the group size |
+| Your own key, kept in the browser tab | No stored key to leak | Paste it again after a refresh |
+| No WhatsApp automation | WhatsApp bans it, and it would see every chat | You export or copy by hand |
 
-On the page, set **Reader** to Gemini, Claude or GPT and paste your key. The page checks it,
-lists the models it can use and suggests a low-cost one. The key is held in that browser tab
-only. Refresh, and it is gone. Your provider may charge for use.
+All decisions, with the alternatives: [docs/DESIGN.md](docs/DESIGN.md).
 
-To compare models on the evals: `python3 start.py score gemini` (or `claude`, `gpt`). It asks
-for the key and does not save it.
+## Results
 
-Never put a key in a chat, an issue or a commit. If one gets out, delete it at Google and make a new one.
+**Does the verifier stop a model that gets facts wrong?** Every correct claim is corrupted on purpose.
 
-### Get a WhatsApp chat in
-
-- **Export:** in the group, More > Export chat > Without media. Drop the `.txt` on the page.
-- **Copy:** open WhatsApp Web, select the messages, copy, then click **Add copied messages**.
-  Repeat for more; order and overlap do not matter.
-
-Faisla does not read WhatsApp by itself. [Why](docs/DESIGN.md#decisions).
-
-### Use it live in a Telegram group
-
-1. In Telegram, message @BotFather: `/newbot`, then `/setprivacy` > your bot > **Disable**.
-2. Copy `.env.example` to `.env` and add the token. Run `python3 start.py bot`.
-3. Tell the group, add the bot, and send `/faisla`. It replies with the group's ID.
-4. Put the ID in `TELEGRAM_GROUPS` and run it again.
-
-`/faisla` gives the plan, `/why` shows who said what, `/forget` clears it. The bot sees only
-messages sent after it joined and while it is running, or up to a day before it restarts.
-
-## How it works
-
-1. **Read** the Android or iPhone export.
-2. **Hide** names, phone numbers and emails.
-3. **Extract** claims such as "P3's budget is 15,000, message 42" with offline rules, Gemini, Claude or GPT.
-4. **Verify** each claim against the message it cites. A model gets one retry for failures.
-5. **Settle** changes of mind: the latest word wins, and nobody can overrule a person's own words.
-6. **Plan** in ordinary code, then draft a message for the group.
-
-The model never decides anything. See [docs/DESIGN.md](docs/DESIGN.md).
-
-## What does not work yet
-
-- The verifier cannot tell a yes from a no (0 of 16 caught). See [docs/EVALS.md](docs/EVALS.md).
-- Gemini has been run live on one invented chat, where it missed three facts. See [docs/EVALS.md](docs/EVALS.md).
-- Claude, GPT and Telegram have been tested only against fake servers.
-- Copying was tested with text in WhatsApp Web's usual layout, not on a live WhatsApp account.
-- The offline rules miss sarcasm and mixed sentences, and know only 18 places.
-- Nicknames that match no part of a member's name are sent to the model as they are.
-- An export may not show every member, so you have to enter the group size.
-- Voice notes, photos and polls are skipped. The page says how many.
-- It treats a quoted cost as the whole trip cost.
-- It is a local app with no login. Do not put it on the internet as it is.
-
-## Tests
-
-```bash
-make check    # private-data scan, lint, types, tests
-make eval     # accuracy, and attacks on the verifier
-```
-
-## Work on it
-
-| | |
+| Attack | Stopped |
 |---|---|
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to start |
-| [docs/BACKLOG.md](docs/BACKLOG.md) | Tasks ready to pick up |
-| [AGENTS.md](AGENTS.md) | Rules for people and AI tools |
-| [docs/REVIEW.md](docs/REVIEW.md) | What the code and security review found |
-| [docs/WORKLOG.md](docs/WORKLOG.md) | What was done and learned |
-| [AI_USAGE.md](AI_USAGE.md) | How AI was used |
+| Made-up quote, wrong amount, wrong place or wrong date | All |
+| Fact given to another person | 23 of 25; the other 2 must be confirmed by that person |
+| **A yes turned into a no** | **0 of 16** |
+
+**Do the readers find the right facts?**
+
+| Reader | Tested on | Result |
+|---|---|---|
+| Offline rules | 9 labelled chats | Precision 83%, recall 86% |
+| Gemini 3.5 Flash-Lite | 1 live run | Understood a joke the rules got wrong; missed 3 facts the rules found |
+| Claude, GPT | Fake servers only | Not measured |
+
+The chats are short, invented and written by the same AI that wrote the code, so these numbers guard
+against regressions. They do not prove accuracy on real chats. Method and details: [docs/EVALS.md](docs/EVALS.md).
+
+## Try it
+
+Needs Python 3.9 or newer (3.10 on Windows). No API key, and nothing leaves your computer.
+
+```bash
+git clone https://github.com/ravisaxena23/faisla.git && cd faisla
+python3 start.py         # opens the page; click "Use sample chat"
+python3 start.py chat    # the group bot in your terminal, no Telegram needed
+python3 start.py test    # lint, types, tests and evals
+```
+
+Then try to break it with [docs/TESTING.md](docs/TESTING.md). Using your own key, a WhatsApp export or a
+Telegram group: [docs/USAGE.md](docs/USAGE.md).
+
+## Known limits
+
+- **Meaning is not checked.** A real quote read the wrong way round gets through. This is the top item in
+  the [backlog](docs/BACKLOG.md).
+- **Little live testing.** One Gemini run, no real chats, and no live Claude, GPT or Telegram run.
+- **The rules are a baseline.** They miss sarcasm and mixed sentences, and know 18 places.
+- **Nicknames leak.** One that matches no part of a member's name reaches the model as it is.
+- **Photos, voice notes and polls are skipped.** The page says how many.
+- **Local only.** There is no login. Do not put it on the internet as it is.
+
+## Find your way around
+
+| Path | What it is |
+|---|---|
+| [`faisla/verify.py`](faisla/verify.py) | The safety core. Start here |
+| [`faisla/pipeline.py`](faisla/pipeline.py) | How the steps join up |
+| [`evals/`](evals) | Labelled chats, the scorer and the attacks |
+| [`tests/test_review_fixes.py`](tests/test_review_fixes.py) | One test for each problem the code review found |
+| [`AGENTS.md`](AGENTS.md), [`.claude/`](.claude), [`.cursor/`](.cursor) | Rules and tools for AI assistants |
+| [`AI_USAGE.md`](AI_USAGE.md) | What AI wrote, and where it went wrong |
+| [`docs/REVIEW.md`](docs/REVIEW.md), [`SECURITY.md`](SECURITY.md) | Review findings, privacy and open risks |
+| [`docs/WORKLOG.md`](docs/WORKLOG.md) | What was done and learned, session by session |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to work on it |
