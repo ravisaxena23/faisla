@@ -5,7 +5,7 @@ import re
 
 from .models import Checked, Claim, Message, Rejected
 
-_NUMBER = re.compile(r"(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|hazaa?r|thousand|lakhs?|lacs?)?(?![a-z\d])", re.I)
+_NUMBER = re.compile(r"(?<!\w)(?<!\d[.,])(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|hazaa?r|thousand|lakhs?|lacs?)?(?![a-z\d])", re.I)
 _SCALE = {"k": 1000, "h": 1000, "t": 1000, "l": 100_000}
 
 
