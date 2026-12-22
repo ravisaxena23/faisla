@@ -10,12 +10,15 @@ can say what was decided.
 
 ## Run it
 
+You need Python 3.11 or newer. No API key is needed.
+
 ```bash
-make setup
-make run
+python3 start.py         # opens the page; choose "Use sample chat"
+python3 start.py chat    # try the group bot in the terminal, no Telegram needed
+python3 start.py test    # run every check
 ```
 
-Open http://127.0.0.1:8000 and choose **Use sample chat**. This works offline.
+On Windows, use `py start.py`. For a guided 5-minute test, see [docs/TESTING.md](docs/TESTING.md).
 
 To read chats with Gemini, set a key before starting:
 
@@ -34,7 +37,7 @@ Faisla does not read WhatsApp by itself. [Why](docs/DESIGN.md#decisions).
 ### Use it live in a Telegram group
 
 1. In Telegram, message @BotFather: `/newbot`, then `/setprivacy` > your bot > **Disable**.
-2. Copy `.env.example` to `.env` and add the token. Run `make bot`.
+2. Copy `.env.example` to `.env` and add the token. Run `make bot` (after `make setup`).
 3. Tell the group, add the bot, and send `/faisla`. It replies with the group's ID.
 4. Put the ID in `TELEGRAM_GROUPS` and run `make bot` again.
 

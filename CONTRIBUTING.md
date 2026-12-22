@@ -1,6 +1,8 @@
 # Contributing
 
-You need Python 3.11 or newer, `make` and git. You do not need an API key.
+To try Faisla first, follow `docs/TESTING.md`.
+
+To change it, you need Python 3.11 or newer, `make` and git. You do not need an API key.
 
     make setup && make check && make run
 

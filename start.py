@@ -1,0 +1,114 @@
+"""Set up and run Faisla with one command. Works on Mac, Windows and Linux.
+
+    python3 start.py         open the web page
+    python3 start.py chat    try the group bot in this window, no Telegram needed
+    python3 start.py test    run every check and the evals
+
+On Windows use "py start.py". The first run needs the internet to install packages.
+"""
+# Kept to old Python syntax, so an old Python can say what is wrong.
+import hashlib
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import venv
+import webbrowser
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+VENV = os.path.join(ROOT, ".venv")
+PY = os.path.join(VENV, "Scripts", "python.exe") if os.name == "nt" else os.path.join(VENV, "bin", "python")
+OK = "import sys; sys.exit(sys.version_info < (3, 11))"
+
+
+def works(cmd):
+    try:
+        return subprocess.call(cmd + ["-c", OK], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
+    except OSError:
+        return False
+
+
+def use_new_python():
+    """Hand over to Python 3.11 or newer when this one is too old."""
+    if sys.version_info >= (3, 11):
+        return
+    for name in ("python3.14", "python3.13", "python3.12", "python3.11", "python3"):
+        path = shutil.which(name)
+        if path and works([path]):
+            sys.exit(subprocess.call([path] + sys.argv))
+    sys.exit("Faisla needs Python 3.11 or newer. This is %d.%d.\n"
+             "Install it from https://www.python.org/downloads/ and run this again." % sys.version_info[:2])
+
+
+def install():
+    """Install once, and again only when pyproject.toml changes."""
+    with open(os.path.join(ROOT, "pyproject.toml"), "rb") as f:
+        want = hashlib.sha256(f.read()).hexdigest()
+    mark = os.path.join(VENV, "faisla-installed")
+    if os.path.exists(mark) and works([PY]):
+        with open(mark) as f:
+            if f.read() == want:
+                return
+    print("Setting up. This takes a minute the first time.")
+    if not works([PY]):
+        venv.create(VENV, with_pip=True, clear=os.path.exists(VENV))
+    if subprocess.call([PY, "-m", "pip", "install", "-q", "--disable-pip-version-check", "-e", ROOT + "[dev]"]):
+        sys.exit("Could not install the packages. Check the internet connection and run this again.")
+    with open(mark, "w") as f:
+        f.write(want)
+
+
+def free_port():
+    for port in range(8000, 8020):
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", port)):
+                return port
+    sys.exit("Ports 8000 to 8019 are all in use.")
+
+
+def open_when_ready(url):
+    for _ in range(100):
+        try:
+            urllib.request.urlopen(url + "/api/status", timeout=1).close()
+        except OSError:
+            time.sleep(0.1)
+        else:
+            print("\nFaisla is running at %s\nClick \"Use sample chat\". Press Ctrl+C here to stop.\n" % url)
+            webbrowser.open(url)
+            return
+
+
+def run(*args):
+    try:
+        return subprocess.call([PY] + list(args), cwd=ROOT, env=dict(os.environ, PYTHONUTF8="1"))
+    except KeyboardInterrupt:
+        return 0
+
+
+def main():
+    what = sys.argv[1] if len(sys.argv) > 1 else "web"
+    if what not in ("web", "chat", "test"):
+        sys.exit(__doc__)
+    use_new_python()
+    install()
+    if what == "chat":
+        sys.exit(run("-m", "faisla.tryout"))
+    if what == "test":
+        failed = 0
+        for args in (["-m", "ruff", "check", "."], ["-m", "mypy", "faisla", "evals"], ["-m", "pytest", "-q"],
+                     ["-m", "evals.run"], ["-m", "evals.attack"]):
+            print("\n== " + " ".join(args[1:]), flush=True)
+            failed |= run(*args)
+        print("\nSomething failed. See above." if failed else "\nEverything passed.")
+        sys.exit(1 if failed else 0)
+    port = free_port()
+    threading.Thread(target=open_when_ready, args=("http://127.0.0.1:%d" % port,), daemon=True).start()
+    sys.exit(run("-m", "uvicorn", "faisla.app:app", "--port", str(port), "--log-level", "warning"))
+
+
+if __name__ == "__main__":
+    main()

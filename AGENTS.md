@@ -6,6 +6,7 @@ message behind every fact. This file is the single source of rules. `CLAUDE.md` 
 
 ## Start here
 
+    python3 start.py   # try it with no setup. "chat" runs the bot in a terminal
     make setup     # virtual environment, dependencies, commit hook
     make check     # private-data scan, lint, types, tests
     make eval      # accuracy, and attacks on the verifier
@@ -45,6 +46,7 @@ Pick work from `docs/BACKLOG.md`. Read `docs/DESIGN.md` before changing how part
 | `faisla/planner.py` | Options, dates, status, draft | Must stay deterministic |
 | `faisla/pipeline.py` | Joins the steps, one repair round | |
 | `faisla/telegram.py` | Group bot, memory only | Its address holds the token. Never print it |
+| `faisla/tryout.py`, `start.py` | Local try-out | `start.py` must still parse on an old Python |
 | `faisla/app.py`, `faisla/static/` | Local web page | Chat text only through `textContent` |
 
 ## How to work

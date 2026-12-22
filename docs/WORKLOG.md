@@ -10,7 +10,8 @@ Commits hold the detail.
 - Added messages copied from WhatsApp Web, dropping a file, and a Telegram group bot.
 - **Decided against:** an agent reading WhatsApp Web. Reasons are in `docs/DESIGN.md`.
 - **Learned:** Telegram gives the real group size, so the bot does not have to ask for it.
-- **Not done:** a run in a live Telegram group, or a copy from a live WhatsApp account.
+- Added `start.py`, a terminal version of the bot and `docs/TESTING.md`, so anyone can test locally.
+- **Not done:** `start.py` on a real Mac or Windows machine, a run in a live Telegram group, or a copy from a live WhatsApp account.
 
 ## 22 Dec 2026, session 2: review and team setup
 
