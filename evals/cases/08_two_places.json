@@ -1,0 +1,61 @@
+{
+ "name": "08_two_places",
+ "why": "Two places in one message",
+ "chat": "13/12/26, 21:01 - Asha: Goa nahi, Manali theek hai\n13/12/26, 21:02 - Dev: Kasol ya Manali dono chalega\n13/12/26, 21:03 - Kabir: Kasol mein 9k per head lagega, Manali 13k",
+ "expected": [
+  {
+   "kind": "veto",
+   "person": "Asha",
+   "message_id": 1,
+   "amount": null,
+   "option": "Goa",
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "want",
+   "person": "Asha",
+   "message_id": 1,
+   "amount": null,
+   "option": "Manali",
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "want",
+   "person": "Dev",
+   "message_id": 2,
+   "amount": null,
+   "option": "Kasol",
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "want",
+   "person": "Dev",
+   "message_id": 2,
+   "amount": null,
+   "option": "Manali",
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "cost",
+   "person": "Kabir",
+   "message_id": 3,
+   "amount": 9000,
+   "option": "Kasol",
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "cost",
+   "person": "Kabir",
+   "message_id": 3,
+   "amount": 13000,
+   "option": "Manali",
+   "start": null,
+   "end": null
+  }
+ ]
+}

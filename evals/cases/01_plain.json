@@ -1,0 +1,70 @@
+{
+ "name": "01_plain",
+ "why": "Facts stated directly",
+ "chat": "13/12/26, 21:01 - Asha: mera budget max 15k hai\n13/12/26, 21:02 - Dev: budget 12000 tak\n13/12/26, 21:03 - Asha: Manali chalte hain\n13/12/26, 21:04 - Dev: Manali done\n13/12/26, 21:05 - Asha: main 25 se 29 free hu\n13/12/26, 21:06 - Dev: 25-30 Dec free\n13/12/26, 21:07 - Asha: Manali 11,500 per person padega",
+ "expected": [
+  {
+   "kind": "budget",
+   "person": "Asha",
+   "message_id": 1,
+   "amount": 15000,
+   "option": null,
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "budget",
+   "person": "Dev",
+   "message_id": 2,
+   "amount": 12000,
+   "option": null,
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "want",
+   "person": "Asha",
+   "message_id": 3,
+   "amount": null,
+   "option": "Manali",
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "want",
+   "person": "Dev",
+   "message_id": 4,
+   "amount": null,
+   "option": "Manali",
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "available",
+   "person": "Asha",
+   "message_id": 5,
+   "amount": null,
+   "option": null,
+   "start": "2026-12-25",
+   "end": "2026-12-29"
+  },
+  {
+   "kind": "available",
+   "person": "Dev",
+   "message_id": 6,
+   "amount": null,
+   "option": null,
+   "start": "2026-12-25",
+   "end": "2026-12-30"
+  },
+  {
+   "kind": "cost",
+   "person": "Asha",
+   "message_id": 7,
+   "amount": 11500,
+   "option": "Manali",
+   "start": null,
+   "end": null
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "name": "04_sarcasm",
+ "why": "A joke budget and a sarcastic yes",
+ "chat": "13/12/26, 21:01 - Asha: haan haan mera budget toh 5 lakh hai 😂😂\n13/12/26, 21:02 - Dev: wah Goa in New Year, bilkul khaali milega 🙄\n13/12/26, 21:03 - Asha: seriously 14k se zyada nahi",
+ "expected": [
+  {
+   "kind": "budget",
+   "person": "Asha",
+   "message_id": 3,
+   "amount": 14000,
+   "option": null,
+   "start": null,
+   "end": null
+  }
+ ]
+}

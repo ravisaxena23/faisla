@@ -1,0 +1,43 @@
+{
+ "name": "02_change_of_mind",
+ "why": "Both statements are claims; the ledger resolves them",
+ "chat": "13/12/26, 21:01 - Asha: budget 18k max\n13/12/26, 21:02 - Dev: Goa chalte hain\n13/12/26, 21:03 - Asha: yaar budget ab 12k max, bonus nahi aaya\n13/12/26, 21:04 - Dev: Goa nahi, bahut bheed hogi",
+ "expected": [
+  {
+   "kind": "budget",
+   "person": "Asha",
+   "message_id": 1,
+   "amount": 18000,
+   "option": null,
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "want",
+   "person": "Dev",
+   "message_id": 2,
+   "amount": null,
+   "option": "Goa",
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "budget",
+   "person": "Asha",
+   "message_id": 3,
+   "amount": 12000,
+   "option": null,
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "veto",
+   "person": "Dev",
+   "message_id": 4,
+   "amount": null,
+   "option": "Goa",
+   "start": null,
+   "end": null
+  }
+ ]
+}

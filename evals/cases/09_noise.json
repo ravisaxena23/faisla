@@ -1,0 +1,6 @@
+{
+ "name": "09_noise",
+ "why": "Numbers that are not budgets or dates",
+ "chat": "13/12/26, 21:01 - Asha: 10 log hain, 2 gaadi lagengi\n13/12/26, 21:02 - Dev: 540 km hai, 12 ghante\n13/12/26, 21:03 - Asha: 7 baje call karte hain\n13/12/26, 21:04 - Dev: petrol 6k ka aayega total\n13/12/26, 21:05 - Asha: ok 👍",
+ "expected": []
+}

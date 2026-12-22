@@ -1,0 +1,43 @@
+{
+ "name": "07_open_dates",
+ "why": "Open ranges and a month boundary",
+ "chat": "13/12/26, 21:01 - Asha: 27 ke baad free hu\n13/12/26, 21:02 - Dev: main 2 jan tak aa sakta hu\n13/12/26, 21:03 - Kabir: 29 dec se 3 jan leave hai\n13/12/26, 21:04 - Asha: 31 ko nahi ho payega, ghar pe function hai",
+ "expected": [
+  {
+   "kind": "available",
+   "person": "Asha",
+   "message_id": 1,
+   "amount": null,
+   "option": null,
+   "start": "2026-12-27",
+   "end": null
+  },
+  {
+   "kind": "available",
+   "person": "Dev",
+   "message_id": 2,
+   "amount": null,
+   "option": null,
+   "start": null,
+   "end": "2027-01-02"
+  },
+  {
+   "kind": "available",
+   "person": "Kabir",
+   "message_id": 3,
+   "amount": null,
+   "option": null,
+   "start": "2026-12-29",
+   "end": "2027-01-03"
+  },
+  {
+   "kind": "unavailable",
+   "person": "Asha",
+   "message_id": 4,
+   "amount": null,
+   "option": null,
+   "start": "2026-12-31",
+   "end": "2026-12-31"
+  }
+ ]
+}

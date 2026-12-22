@@ -1,0 +1,43 @@
+{
+ "name": "05_second_hand",
+ "why": "One person speaks for another",
+ "chat": "13/12/26, 21:01 - Asha: Dev bol raha tha uska budget 10k hai\n13/12/26, 21:02 - Dev: nahi yaar 13k max kar sakta hu\n13/12/26, 21:03 - Asha: Kabir ko 28 ko office hai\n13/12/26, 21:04 - Kabir: haan 28 busy",
+ "expected": [
+  {
+   "kind": "budget",
+   "person": "Dev",
+   "message_id": 1,
+   "amount": 10000,
+   "option": null,
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "budget",
+   "person": "Dev",
+   "message_id": 2,
+   "amount": 13000,
+   "option": null,
+   "start": null,
+   "end": null
+  },
+  {
+   "kind": "unavailable",
+   "person": "Kabir",
+   "message_id": 3,
+   "amount": null,
+   "option": null,
+   "start": "2026-12-28",
+   "end": "2026-12-28"
+  },
+  {
+   "kind": "unavailable",
+   "person": "Kabir",
+   "message_id": 4,
+   "amount": null,
+   "option": null,
+   "start": "2026-12-28",
+   "end": "2026-12-28"
+  }
+ ]
+}
