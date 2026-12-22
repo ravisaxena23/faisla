@@ -22,7 +22,9 @@ Commits hold the detail.
   of the app and was wrong. Developers have reported the same slowdown with structured replies since late
   November 2026, so the default is now 3.6 Flash: https://discuss.ai.google.dev/t/207979
 - The page now notices an old copy of the app, and the time limit covers the whole run.
-- **Not done:** any provider with a real key, `start.py` on Windows, a run in a live Telegram group, or a copy from a live WhatsApp account.
+- **First live result:** Gemini 3.5 Flash-Lite read the sample in 12.9 seconds, got the joke right and missed
+  three facts. Details in `docs/EVALS.md`. Image models are now left out of the model list.
+- **Not done:** scoring any model on the evals, Claude or GPT with a real key, `start.py` on Windows, a run in a live Telegram group, or a copy from a live WhatsApp account.
 
 ## 22 Dec 2026, session 2: review and team setup
 

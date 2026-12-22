@@ -32,5 +32,5 @@ Every problem listed was reproduced before it was fixed. Tests are in
 - A yes read as a no is not caught (0 of 16). See `docs/EVALS.md`.
 - A false or mistaken price from any member is believed. Its message is one tap away.
 - Nicknames that match no part of a member's name still reach Gemini.
-- Gemini has not been run live, so prompt quality is unknown.
+- Gemini has been run live on one chat only, so prompt quality is mostly unknown.
 - There is no login. Keep the app on your own machine.

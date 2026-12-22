@@ -104,6 +104,7 @@ def test_a_refused_or_cut_off_reply_is_an_error(which, data):
         {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": ["generateContent"]},
         {"name": "models/gemini-3.6-flash", "supportedGenerationMethods": ["generateContent"]},
         {"name": "models/gemini-9-flash-tts", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/gemini-nano-banana-3", "supportedGenerationMethods": ["generateContent"]},
         {"name": "models/gemini-embedding-1", "supportedGenerationMethods": ["embedContent"]},
     ]}, ["gemini-3.6-flash", "gemini-9-pro", "gemini-3.8-flash"]),
     ("claude", {"data": [{"id": "claude-opus-5-6"}, {"id": "claude-haiku-5-5"}]}, ["claude-haiku-5-5", "claude-opus-5-6"]),

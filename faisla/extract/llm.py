@@ -223,7 +223,7 @@ class Gemini(ModelExtractor):
         return "/models?pageSize=1000"
 
     def _models(self, data):
-        other = re.compile(r"tts|image|audio|live|embed|robotics|computer")
+        other = re.compile(r"tts|image|banana|omni|audio|live|embed|robotics|computer|customtools")
         return [i for m in data.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])
                 and (i := m["name"].removeprefix("models/")).startswith("gemini-") and not other.search(i)]
 

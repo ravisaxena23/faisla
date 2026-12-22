@@ -64,7 +64,8 @@ The model never decides anything. See [docs/DESIGN.md](docs/DESIGN.md).
 ## What does not work yet
 
 - The verifier cannot tell a yes from a no (0 of 16 caught). See [docs/EVALS.md](docs/EVALS.md).
-- Gemini, Claude, GPT and Telegram have been tested only against fake servers.
+- Gemini has been run live on one invented chat, where it missed three facts. See [docs/EVALS.md](docs/EVALS.md).
+- Claude, GPT and Telegram have been tested only against fake servers.
 - Copying was tested with text in WhatsApp Web's usual layout, not on a live WhatsApp account.
 - The offline rules miss sarcasm and mixed sentences, and know only 18 places.
 - Nicknames that match no part of a member's name are sent to the model as they are.

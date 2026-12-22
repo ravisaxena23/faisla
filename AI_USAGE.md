@@ -5,7 +5,7 @@
 | Tool | Model | Used for |
 |---|---|---|
 | Claude app | Claude Opus 5.6 | Design, code, tests, evals and docs |
-| Gemini, Claude and GPT APIs | Chosen by the user | Read the chat inside the product, with the user's own key. Not run live yet |
+| Gemini, Claude and GPT APIs | Chosen by the user | Read the chat inside the product, with the user's own key. Gemini run live once |
 
 No MCP servers or other integrations are configured in this repo.
 
@@ -54,7 +54,7 @@ model's memory.
 - A code and security review that reproduced each problem before fixing it. It was done by the same AI.
 - The page was opened in Chrome at desktop and phone widths, and given a chat with HTML in it.
 
-**Not checked:** live model output, real chats, and anything labelled by a person
+**Not checked:** model output beyond one live Gemini run, real chats, and anything labelled by a person
 other than the AI that wrote the code.
 
 ## Session history
