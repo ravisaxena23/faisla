@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(make check)", "Bash(make eval)", "Bash(make test)"],
+    "deny": ["Read(./.env)", "Read(./private/**)", "Read(./_chat.txt)", "Read(./WhatsApp Chat*.txt)"]
+  }
+}

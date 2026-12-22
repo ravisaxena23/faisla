@@ -1,0 +1,9 @@
+---
+description: Extra care for the files that decide what is true and what leaves the machine
+globs: faisla/verify.py,faisla/privacy.py,faisla/ledger.py,faisla/planner.py
+alwaysApply: false
+---
+- Write the failing test before the change.
+- Never loosen a check to raise an eval score.
+- Run `make check` and `make eval`, and report both results.
+- Bound the length of every pattern that runs on chat text.

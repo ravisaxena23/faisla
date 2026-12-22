@@ -1,0 +1,7 @@
+---
+description: Rules for the web page
+globs: faisla/static/**
+alwaysApply: false
+---
+- Put chat text on the page with `textContent` only. Never use `innerHTML`.
+- No inline scripts or styles and no third-party files. The page policy blocks them.

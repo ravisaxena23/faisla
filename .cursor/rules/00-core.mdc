@@ -1,0 +1,5 @@
+---
+description: Project rules. Always apply.
+alwaysApply: true
+---
+Read and follow `AGENTS.md` at the repo root. It is the only source of project rules.

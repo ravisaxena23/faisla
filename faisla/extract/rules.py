@@ -9,7 +9,7 @@ from ..verify import amounts
 
 PLACES = ("manali", "goa", "shimla", "sangla", "jaipur", "udaipur", "jaisalmer", "rishikesh", "nepal", "pokhara",
           "kutch", "kasol", "mussoorie", "nainital", "gokarna", "leh", "kerala", "munnar")
-_MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+_MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 _MONTH = r"(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)"
 _BUDGET = re.compile(r"budget|\bmax\b|zyada nahi|se upar nahi|afford", re.I)
 _COST = re.compile(r"per head|per person|\bpp\b|padega|padegi|lagega|kharcha", re.I)
