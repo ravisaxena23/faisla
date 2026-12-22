@@ -21,13 +21,9 @@ jobs:
       - run: make setup
       - run: make check
       - run: make eval
-  # What a new tester runs, on each kind of computer.
+  # What a new tester runs. The same check on a Mac is in mac.yml.
   start:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

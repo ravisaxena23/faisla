@@ -1,0 +1,19 @@
+name: mac
+# Kept apart from check.yml: GitHub is often short of Mac machines, and a job
+# that never gets one is reported as a failure of the code.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python start.py test
