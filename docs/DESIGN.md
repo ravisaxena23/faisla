@@ -16,7 +16,8 @@ treat silence as a yes. Someone then books on it.
 
 ```mermaid
 flowchart LR
-  A[WhatsApp export] --> B[Parser]
+  A[WhatsApp export or copied messages] --> B[Parser]
+  T[Telegram group] --> C
   B --> C[Hide names and phones]
   C --> D[Extractor: Gemini or rules]
   D --> E{Verifier}
@@ -37,7 +38,10 @@ Only the extractor uses a model. Everything after it is ordinary, tested code.
 | One repair round | Loop until clean | Bounded cost and time | Some claims stay rejected |
 | Latest message wins, history kept | Ask the model for the final view | Changes of mind are visible | Sarcasm posted last can win |
 | Second-hand claims never beat a person's own words | Treat all alike | "Dev can do 20k" is not Dev agreeing | Needs a follow-up question |
-| Export file | Live WhatsApp bot | No unofficial API, no account risk, no standing access to a chat | Manual export |
+| WhatsApp by export or hand copy | An agent that reads WhatsApp Web | WhatsApp treats scraping as a breach of its terms and may ban the account. The agent would also see every chat | A manual step |
+| Telegram for live groups | WhatsApp's official Groups API | That API needs an Official Business Account and does not take in existing groups | The group has to use Telegram |
+| Bot answers only to a command | Post updates by itself | Less noise, and nobody is surprised | Someone has to ask |
+| Bot keeps messages in memory for 14 days | A database | A restart or a leak loses little | A restart forgets the chat |
 | Ask for the group size | Trust the export | An export can miss silent members, and silence is not agreement | One more thing to type |
 | Look back 60 days | Read everything | Old trips would mix with this one | A decision made earlier is missed unless changed |
 | No database | Save chats | The safest private chat is one we never stored | No history between runs |
@@ -45,8 +49,8 @@ Only the extractor uses a model. Everything after it is ordinary, tested code.
 ## Privacy
 
 Members become P1, P2 and so on before a model call, and phone numbers and emails
-are masked. Nicknames that match no part of a member's name are **not** caught. Chats are held
-in memory for one request only.
+are masked. Nicknames that match no part of a member's name are **not** caught. The page holds
+a chat in memory for one request. The Telegram bot holds allowed groups in memory for 14 days.
 
 ## At larger scale
 

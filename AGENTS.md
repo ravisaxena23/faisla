@@ -10,6 +10,7 @@ message behind every fact. This file is the single source of rules. `CLAUDE.md` 
     make check     # private-data scan, lint, types, tests
     make eval      # accuracy, and attacks on the verifier
     make run       # http://127.0.0.1:8000
+    make bot       # Telegram bot, needs .env
 
 Pick work from `docs/BACKLOG.md`. Read `docs/DESIGN.md` before changing how parts connect.
 
@@ -25,8 +26,11 @@ Pick work from `docs/BACKLOG.md`. Read `docs/DESIGN.md` before changing how part
    not ready until the real group size is known.
 5. **Names and numbers stay local.** Text goes through `privacy.py` before any network
    call. Never log chat text. Never commit or paste a real chat.
-6. **Faisla drafts, it never sends.**
-7. **No silent fallback.** If the model fails, show the error.
+6. **Speak only when asked.** The page never sends anything. The Telegram bot posts only in reply
+   to a command, or to say what it reads when it joins. It never messages anyone privately first.
+7. **No automatic reading of WhatsApp.** No WhatsApp Web automation and no unofficial clients. WhatsApp
+   bans it, and it would see every chat, not only one group. The user exports or copies by hand.
+8. **No silent fallback.** If the model fails, show the error.
 
 ## Where things are
 
@@ -40,6 +44,7 @@ Pick work from `docs/BACKLOG.md`. Read `docs/DESIGN.md` before changing how part
 | `faisla/ledger.py` | Latest word wins | Own words beat second-hand |
 | `faisla/planner.py` | Options, dates, status, draft | Must stay deterministic |
 | `faisla/pipeline.py` | Joins the steps, one repair round | |
+| `faisla/telegram.py` | Group bot, memory only | Its address holds the token. Never print it |
 | `faisla/app.py`, `faisla/static/` | Local web page | Chat text only through `textContent` |
 
 ## How to work

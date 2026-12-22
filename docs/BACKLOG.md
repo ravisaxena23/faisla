@@ -14,6 +14,9 @@ Done when: "yes turned into no" is well above 0 of 16, all 28 correct claims are
 **B3. Labels from a person.** Someone who did not write the code labels at least five new chats.
 Done when: `docs/EVALS.md` reports them separately.
 
+**B10. Run the bot in a real Telegram group** with people who agreed to it.
+Done when: what broke is written in `docs/WORKLOG.md`, with an eval case for each misread message.
+
 ## Good first tasks
 
 **B4. Nicknames.** Let the user say "Bunty is Asha" before the chat is read. Files: `privacy.py`, `static/`.

@@ -3,6 +3,15 @@
 What was done, by whom, and what was learned. Newest first. Add an entry after each session.
 Commits hold the detail.
 
+## 22 Dec 2026, session 3: easier ways in
+
+- **Asked by:** Ravi, who wanted a direct connection. **Work by:** Claude (Opus 5.6).
+- Demo run showed a confirmed budget as "changed". Fixed.
+- Added messages copied from WhatsApp Web, dropping a file, and a Telegram group bot.
+- **Decided against:** an agent reading WhatsApp Web. Reasons are in `docs/DESIGN.md`.
+- **Learned:** Telegram gives the real group size, so the bot does not have to ask for it.
+- **Not done:** a run in a live Telegram group, or a copy from a live WhatsApp account.
+
 ## 22 Dec 2026, session 2: review and team setup
 
 - **Asked by:** Ravi. **Work by:** Claude (Opus 5.6).

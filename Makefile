@@ -1,5 +1,5 @@
 PY := .venv/bin/python
-.PHONY: setup check test eval run
+.PHONY: setup check test eval run bot
 setup:
 	python3 -m venv .venv
 	$(PY) -m pip install -q -e '.[dev]'
@@ -16,3 +16,5 @@ eval:
 	$(PY) -m evals.attack
 run:
 	$(PY) -m uvicorn faisla.app:app --reload
+bot:
+	set -a; . ./.env; set +a; $(PY) -m faisla.telegram

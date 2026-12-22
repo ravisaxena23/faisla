@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KEYS = re.compile(r"AIza[\w-]{30,}|AQ\.[\w-]{30,}|github_pat_\w{20,}|gh[pousr]_\w{30,}|sk-[\w-]{20,}|"
+KEYS = re.compile(r"\b\d{8,10}:[\w-]{35}\b|AIza[\w-]{30,}|AQ\.[\w-]{30,}|github_pat_\w{20,}|gh[pousr]_\w{30,}|sk-[\w-]{20,}|"
                   r"-----BEGIN [A-Z ]*PRIVATE KEY")
 PHONE = re.compile(r"(?<![\w.])(?:\+91[ -]?)?[6-9]\d{4} ?\d{5}(?!\w)")
 EXPORT = re.compile(r"^\[?\d{1,2}/\d{1,2}/\d{2,4}, \d{1,2}:\d{2}.*?: ", re.M)

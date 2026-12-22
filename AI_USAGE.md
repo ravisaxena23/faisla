@@ -22,6 +22,12 @@ No MCP servers or other integrations are configured in this repo.
 3. Tests with each layer, then an eval across the whole pipeline.
 4. A commit per step. Commits written by AI carry a `Co-authored-by: Claude` trailer.
 
+## Where a person changed the plan
+
+- Ravi asked for a direct connection, so live groups and copied messages were added.
+- Ravi asked for an agent that reads WhatsApp Web. Claude declined because WhatsApp bans it, and built
+  hand copying and the Telegram bot instead.
+
 ## Where AI got it wrong
 
 | Mistake | How it was found | Fix |

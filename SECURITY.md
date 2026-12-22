@@ -3,14 +3,18 @@
 Faisla handles other people's private messages, so treat a leak as the worst bug.
 
 **What it protects**
-- Chats stay in memory for one request. Nothing is stored or logged.
+- On the page, a chat stays in memory for one request. Nothing is stored or logged.
+- The Telegram bot keeps messages in memory for up to 14 days, only for groups on its list. `/forget` clears them.
+- The bot says what it reads and where text goes when it joins a group or gets `/start`.
 - With the offline rules, nothing leaves the computer.
 - With Gemini, names, phone numbers and emails are replaced first. The rest of the
   text does go to Google. Unrecognised nicknames go too.
 - Only `127.0.0.1` and `localhost` can open the app.
 
 **What it does not do**
-- There is no login or rate limit. Do not expose it to a network.
+- The page has no login or rate limit. Do not expose it to a network.
+- Telegram bot chats are not end-to-end encrypted. Anyone in the group can use `/forget`.
+- Anyone holding the bot token can read what the bot reads. Keep it in `.env`.
 - It cannot know whether the group agreed to have its chat read. Ask them.
 
 **Report a problem:** use GitHub's private vulnerability reporting (Security tab), once
