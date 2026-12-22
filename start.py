@@ -4,9 +4,17 @@
     python3 start.py chat    try the group bot in this window, no Telegram needed
     python3 start.py test    run every check and the evals
 
+With a Gemini key:
+    python3 start.py key     save the key in .env on this computer
+    python3 start.py gemini  score Gemini on the evals
+
+With a Telegram bot token in .env:
+    python3 start.py bot     run the group bot
+
 On Windows use "py start.py". The first run needs the internet to install packages.
 """
 # Kept to old Python syntax, so an old Python can say what is wrong.
+import getpass
 import hashlib
 import os
 import shutil
@@ -21,6 +29,7 @@ import webbrowser
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VENV = os.path.join(ROOT, ".venv")
+ENV = os.path.join(ROOT, ".env")
 PY = os.path.join(VENV, "Scripts", "python.exe") if os.name == "nt" else os.path.join(VENV, "bin", "python")
 # Python 3.9 gets older packages. One has a flaw that matters only on Windows. See SECURITY.md.
 LEAST = (3, 10) if os.name == "nt" else (3, 9)
@@ -87,19 +96,49 @@ def open_when_ready(url):
             return
 
 
+def read_env():
+    """The filled-in lines of .env. Git ignores that file."""
+    found = {}
+    if os.path.exists(ENV):
+        with open(ENV) as f:
+            for line in f:
+                name, sep, value = line.strip().partition("=")
+                if sep and value.strip() and not name.startswith("#"):
+                    found[name.strip()] = value.strip().strip("'\"")
+    return found
+
+
+def save_key():
+    key = getpass.getpass("Paste the Gemini key and press Enter. It will not be shown: ").strip()
+    if len(key) < 20 or any(c.isspace() for c in key):
+        sys.exit("That does not look like a key. Nothing was saved.")
+    old = ENV if os.path.exists(ENV) else os.path.join(ROOT, ".env.example")
+    with open(old) as f:
+        lines = [x for x in f.read().splitlines() if not x.startswith("GEMINI_API_KEY=")]
+    with os.fdopen(os.open(ENV, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        f.write("\n".join(["GEMINI_API_KEY=" + key] + lines) + "\n")
+    print("Saved in .env on this computer. Next: python3 start.py gemini")
+
+
 def run(*args):
     try:
-        return subprocess.call([PY] + list(args), cwd=ROOT, env=dict(os.environ, PYTHONUTF8="1"))
+        return subprocess.call([PY] + list(args), cwd=ROOT, env=dict(read_env(), **dict(os.environ, PYTHONUTF8="1")))
     except KeyboardInterrupt:
         return 0
 
 
 def main():
     what = sys.argv[1] if len(sys.argv) > 1 else "web"
-    if what not in ("web", "chat", "test"):
+    if what not in ("web", "chat", "test", "key", "gemini", "bot"):
         sys.exit(__doc__)
+    if what == "key":
+        return save_key()
     use_new_python()
     install()
+    if what == "gemini":
+        sys.exit(run("-m", "evals.run", "--extractor", "gemini", "--details", "--save", "evals/gemini-result.txt"))
+    if what == "bot":
+        sys.exit(run("-m", "faisla.telegram"))
     if what == "chat":
         sys.exit(run("-m", "faisla.tryout"))
     if what == "test":

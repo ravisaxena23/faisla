@@ -12,7 +12,9 @@ Commits hold the detail.
 - **Learned:** Telegram gives the real group size, so the bot does not have to ask for it.
 - Added `start.py`, a terminal version of the bot and `docs/TESTING.md`, so anyone can test locally.
 - Lowered the Python needed from 3.11 to 3.9, because 3.9 is what Ravi's Mac has from Apple.
-- **Not done:** `start.py` on a real Mac or Windows machine, a run in a live Telegram group, or a copy from a live WhatsApp account.
+- First setup on a real Mac finished on Python 3.9.6.
+- Added `start.py key` and `start.py gemini`, so a key goes straight into `.env` and never into a chat.
+- **Not done:** Gemini with a real key, `start.py` on Windows, a run in a live Telegram group, or a copy from a live WhatsApp account.
 
 ## 22 Dec 2026, session 2: review and team setup
 

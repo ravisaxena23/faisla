@@ -21,11 +21,15 @@ python3 start.py test    # run every check
 On a Mac you can also double-click `start.command`.
 On Windows, use `py start.py`. For a guided 5-minute test, see [docs/TESTING.md](docs/TESTING.md).
 
-To read chats with Gemini, set a key before starting:
+To read chats with Gemini:
 
 ```bash
-export GEMINI_API_KEY=...        # GEMINI_MODEL is optional, default gemini-3.8-flash
+python3 start.py key       # asks for the key and saves it in .env, which git ignores
+python3 start.py gemini    # scores Gemini on the evals
+python3 start.py           # Gemini can now be chosen on the page
 ```
+
+Never put a key in a chat, an issue or a commit. If one gets out, delete it at Google and make a new one.
 
 ### Get a WhatsApp chat in
 
@@ -38,9 +42,9 @@ Faisla does not read WhatsApp by itself. [Why](docs/DESIGN.md#decisions).
 ### Use it live in a Telegram group
 
 1. In Telegram, message @BotFather: `/newbot`, then `/setprivacy` > your bot > **Disable**.
-2. Copy `.env.example` to `.env` and add the token. Run `make bot` (after `make setup`).
+2. Copy `.env.example` to `.env` and add the token. Run `python3 start.py bot`.
 3. Tell the group, add the bot, and send `/faisla`. It replies with the group's ID.
-4. Put the ID in `TELEGRAM_GROUPS` and run `make bot` again.
+4. Put the ID in `TELEGRAM_GROUPS` and run it again.
 
 `/faisla` gives the plan, `/why` shows who said what, `/forget` clears it. The bot sees only
 messages sent after it joined and while it is running, or up to a day before it restarts.

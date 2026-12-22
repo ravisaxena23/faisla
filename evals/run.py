@@ -7,9 +7,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-from faisla.extract.base import Extractor
+from faisla.extract.base import Extractor, ExtractorError
 from faisla.extract.gemini import GeminiExtractor
 from faisla.extract.rules import RulesExtractor
 from faisla.models import Claim
@@ -28,11 +29,13 @@ def _named(c: Claim, al: Aliases) -> dict:
     return {**c.model_dump(mode="json"), "person": al.show(c.person)}
 
 
-def score(extractor: Extractor, checked: bool = True) -> dict:
+def score(extractor: Extractor, checked: bool = True, progress: bool = False) -> dict:
     right = said = wanted = 0
     rows = []
     for path in sorted(CASES.glob("*.json")):
         case = json.loads(path.read_text(encoding="utf-8"))
+        if progress:
+            print(f"Reading {case['name']}", file=sys.stderr)
         messages, members, _ = parse(case["chat"])
         al = Aliases(members)
         hidden = al.hide_all(messages)
@@ -50,18 +53,26 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--extractor", choices=["rules", "gemini"], default="rules")
     p.add_argument("--details", action="store_true")
+    p.add_argument("--save", help="also write the result to this file")
     a = p.parse_args()
-    ex: Extractor = RulesExtractor() if a.extractor == "rules" else GeminiExtractor()
-    s = score(ex)
-    print(f"{'case':<20}{'right':>7}{'missed':>8}{'wrong':>7}")
+    try:
+        # A free key allows few calls a minute, so wait longer between tries.
+        ex: Extractor = RulesExtractor() if a.extractor == "rules" else GeminiExtractor(wait=20)
+        s = score(ex, progress=a.extractor == "gemini")
+    except ExtractorError as e:
+        sys.exit(str(e))
+    out = [f"{'case':<20}{'right':>7}{'missed':>8}{'wrong':>7}"]
     for r in s["rows"]:
-        print(f"{r['case']:<20}{r['right']:>3}/{r['of']:<3}{len(r['missed']):>8}{len(r['wrong']):>7}")
+        out.append(f"{r['case']:<20}{r['right']:>3}/{r['of']:<3}{len(r['missed']):>8}{len(r['wrong']):>7}")
         if a.details:
-            for kind in ("missed", "wrong"):
-                for c in r[kind]:
-                    print(f"    {kind}: {c}")
-    print(f"\n{a.extractor}: precision {s['precision']:.0%} ({s['right']}/{s['said']}), "
-          f"recall {s['recall']:.0%} ({s['right']}/{s['wanted']})")
+            out += [f"    {kind}: {c}" for kind in ("missed", "wrong") for c in r[kind]]
+    name = getattr(ex, "model", ex.name)
+    out.append(f"\n{name}: precision {s['precision']:.0%} ({s['right']}/{s['said']}), "
+               f"recall {s['recall']:.0%} ({s['right']}/{s['wanted']})")
+    print("\n".join(out))
+    if a.save:
+        Path(a.save).write_text("\n".join(out) + "\n", encoding="utf-8")
+        print(f"\nSaved in {a.save}")
 
 
 if __name__ == "__main__":
