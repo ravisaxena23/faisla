@@ -157,3 +157,35 @@ def test_a_key_in_the_environment_is_not_used(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", KEY)
     r = web.post("/api/decide", json={"chat": CHAT, "reader": "gemini"})
     assert r.status_code == 502 and "Add your Gemini key" in r.json()["detail"]
+
+
+# A slow provider once kept the page loading for up to twelve minutes
+@every
+def test_a_provider_that_never_answers_is_given_up_on_once(which):
+    calls = []
+
+    def hang(request):
+        calls.append(request.extensions["timeout"]["read"])
+        raise httpx.ReadTimeout("slow")
+    ex = PROVIDERS[which](KEY, client=httpx.Client(transport=httpx.MockTransport(hang)), wait=0, patience=30)
+    with pytest.raises(ExtractorError, match="longer than 30 seconds"):
+        run(CHAT, ex)
+    assert len(calls) == 1 and calls[0] <= 30
+
+
+@every
+def test_a_failed_repair_keeps_what_was_already_checked(which):
+    good, bad = claim(), claim(person="P2", message_id=1)
+    ex, sent = fake(which, reply(which, good, bad), httpx.Response(400))
+    r = run(CHAT, ex)
+    assert len(sent) == 2
+    assert r.ledger.stands["P1"].budget.claim.amount == 15000
+    assert len(r.rejected) == 1
+    assert any("second look" in w for w in r.warnings)
+
+
+@pytest.mark.parametrize("model,low", [("gemini-3.8-flash", True), ("gemini-4-carbon", True),
+                                       ("gemini-2.5-flash", False), ("gemini-flash-latest", False)])
+def test_gemini_thinks_less_where_the_model_allows_it(model, low):
+    body = PROVIDERS["gemini"](KEY, model)._request("x")[1]
+    assert (body["generationConfig"].get("thinkingConfig") == {"thinkingLevel": "LOW"}) is low

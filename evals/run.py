@@ -64,7 +64,7 @@ def main() -> None:
             ex = RulesExtractor()
         else:
             key = getpass.getpass(f"Paste your {PROVIDERS[a.extractor].name} key. It is not shown or saved: ")
-            ex = PROVIDERS[a.extractor](key, a.model, wait=20)
+            ex = PROVIDERS[a.extractor](key, a.model, wait=20, patience=240)
             if not a.model:
                 ex.model = ex.models()[0]
             print(f"Using {ex.model}", file=sys.stderr)

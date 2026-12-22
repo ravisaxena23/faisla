@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from pydantic import BaseModel
 
-from .extract.base import Extractor
+from .extract.base import Extractor, ExtractorError
 from .ledger import Ledger, build
 from .models import Checked, Message, Rejected
 from .parser import parse
@@ -31,6 +31,9 @@ class Result(BaseModel):
     steps: list[Step]
 
 
+REPAIR_FAILED = "Repair failed"
+
+
 def gather(messages: list[Message], extractor: Extractor) -> tuple[list[Checked], list[Rejected], list[Step]]:
     """Extract, verify, and give a model one chance to correct what failed."""
     steps: list[Step] = []
@@ -47,7 +50,11 @@ def gather(messages: list[Message], extractor: Extractor) -> tuple[list[Checked]
     good, bad = check_all(claims, messages)
     step("Verify", f"{len(good)} accepted, {len(bad)} rejected")
     if bad and extractor.can_repair:
-        fixed = extractor.extract(messages, bad)
+        try:
+            fixed = extractor.extract(messages, bad)
+        except ExtractorError as e:  # what was already checked is still good
+            step(REPAIR_FAILED, str(e))
+            return good, bad, steps
         known = {c.claim.model_dump_json(exclude={"quote"}) for c in good}
         more, still_bad = check_all([c for c in fixed if c.model_dump_json(exclude={"quote"}) not in known], messages)
         good += more
@@ -74,6 +81,8 @@ def decide(messages: list[Message], members: list[str], warnings: list[str], ext
     aliases = Aliases(members)
     hidden = aliases.hide_all(messages)
     good, bad, steps = gather(hidden, extractor)
+    if any(s.name == REPAIR_FAILED for s in steps):
+        warnings.append(f"A second look at {len(bad)} doubtful facts failed, so they were left out.")
     ledger = build(list(aliases.to_name), good)
     plan = make_plan(ledger, nights, people)
     plan.message = aliases.show(plan.message)

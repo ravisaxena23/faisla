@@ -40,6 +40,7 @@ No MCP servers or other integrations are configured in this repo.
 | "25 se 29 free" was dropped unless a month was named | Eval: the plain case missed both dates | Regex grouping, plus tests |
 | "Farhan ka budget 15k" was credited to the sender | End-to-end test on the sample chat | Read who the fact is about |
 | Members who never wrote were left out, so a plan could look agreed | Code review with hostile chats | Real group size needed. Eight more findings are in `docs/REVIEW.md` |
+| A slow model left the page loading for up to 12 minutes with no message | Ravi's first live run | A time limit, a counter, a Stop button and a line per call in the terminal |
 
 The three request formats were taken from each provider's current docs, not from the
 model's memory.

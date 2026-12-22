@@ -12,6 +12,7 @@ const READERS = {
   claude: {name: 'Claude', company: 'Anthropic', keys: 'https://platform.claude.com/settings/keys'},
   gpt: {name: 'GPT', company: 'OpenAI', keys: 'https://platform.openai.com/api-keys'},
 };
+const OLD = 'Faisla was updated but the old copy is still running. Stop it in the terminal with Ctrl+C, start it again and refresh this page. Your key was not sent anywhere.';
 // Keys live only here, in this tab's memory. Refreshing or closing the page forgets them.
 const mine = {};
 function reader() {
@@ -107,15 +108,19 @@ $('go').onclick = async () => {
   if (!$('chat').value.trim()) return fail('Paste a chat or use the sample first.');
   const id = $('reader').value, got = mine[id];
   if (READERS[id] && !got) { $('key').focus(); return fail(`Add your ${READERS[id].name} key first, or choose the offline rules.`); }
-  $('go').disabled = true; $('go').textContent = 'Reading…';
+  const stop = new AbortController(), began = Date.now();
+  const tick = () => { const s = Math.round((Date.now() - began) / 1000); $('go').textContent = s < 2 ? 'Reading…' : `Reading… ${s}s`; };
+  $('go').disabled = true; $('stop').hidden = false; $('stop').onclick = () => stop.abort(); tick();
+  const timer = setInterval(tick, 1000);
   try {
-    const r = await fetch('/api/decide', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    const r = await fetch('/api/decide', {method: 'POST', signal: stop.signal, headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({chat: $('chat').value, reader: $('reader').value, key: got?.key || '', model: got?.model || '', nights: +$('nights').value,
         days: +$('days').value, people: +$('people').value || null})});
     const j = await r.json();
     if (!r.ok) throw Error(typeof j.detail === 'string' ? j.detail : 'Check the numbers you entered and the size of the chat.');
     R = j; show();
-  } catch (e) { $('out').replaceChildren(); fail(e.message); }
+  } catch (e) { $('out').replaceChildren(); fail(e.name === 'AbortError' ? 'Stopped.' : e.message); }
+  clearInterval(timer); $('stop').hidden = true;
   $('go').disabled = false; $('go').textContent = 'Find the decision';
 };
 $('sample').onclick = async () => { $('chat').value = await (await fetch('/static/sample.txt')).text(); $('people').value = 5; $('go').click(); };
@@ -131,6 +136,7 @@ $('use').onclick = async () => {
   $('use').disabled = true; $('use').textContent = 'Checking…';
   try {
     const r = await fetch('/api/models', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({provider: id, key})});
+    if (r.status === 404) throw Error(OLD);
     const j = await r.json();
     if (!r.ok) throw Error(j.detail);
     mine[id] = {key, models: j.models, model: j.models[0]};

@@ -68,7 +68,9 @@ class ModelExtractor:
     name = company = base = default = ""
     can_repair = True
 
-    def __init__(self, key: str, model: str = "", client: httpx.Client | None = None, wait: float = 2.0):
+    def __init__(self, key: str, model: str = "", client: httpx.Client | None = None, wait: float = 2.0,
+                 patience: float = 75):
+        """patience is the most seconds one question may take, retries included."""
         key = key.strip()
         if not key:
             raise ExtractorError(f"Add your {self.name} key first, or choose the offline reader.")
@@ -78,8 +80,8 @@ class ModelExtractor:
         if not re.fullmatch(r"[\w.:-]{1,100}", self.model, re.ASCII):  # it goes into an address
             raise ExtractorError("That is not a model name.")
         self._key = key
-        self.client = client or httpx.Client(timeout=120)
-        self.wait = wait
+        self.client = client or httpx.Client()
+        self.wait, self.patience = wait, patience
 
     # Filled in by each provider
     def _headers(self) -> dict[str, str]:
@@ -133,17 +135,32 @@ class ModelExtractor:
         except (KeyError, IndexError, TypeError, AttributeError, StopIteration, ValidationError):
             raise ExtractorError(f"{self.name} did not return a list of claims. Try again, or try another model.") from None
 
+    def _note(self, what: str, asked: float) -> None:
+        """One line in the terminal per call, so a slow provider can be seen. No key and no chat text."""
+        print(f"[{self.name}] {self.model}: {what} after {time.monotonic() - asked:.1f}s", flush=True)
+
     def _send(self, method: str, path: str, body: dict | None = None) -> dict:
         """The provider's own error text is never shown, because it can repeat part of the key."""
+        began, code = time.monotonic(), 0
         for attempt in range(3):
+            left = self.patience - (time.monotonic() - began)
+            if left <= 1:
+                break
             code = 0
+            asked = time.monotonic()
             try:
-                r = self.client.request(method, self.base + path, json=body, headers=self._headers())
+                r = self.client.request(method, self.base + path, json=body, headers=self._headers(),
+                                        timeout=httpx.Timeout(left, connect=min(left, 10)))
                 code = r.status_code
+                self._note(f"HTTP {code}", asked)
                 if code == 200:
                     return r.json()
-            except httpx.HTTPError:
-                pass
+            except httpx.ReadTimeout:
+                self._note("no answer", asked)
+                raise ExtractorError(f"{self.name} took longer than {self.patience:.0f} seconds. "
+                                     "Try again, or choose a faster model.") from None
+            except httpx.HTTPError as e:
+                self._note(type(e).__name__, asked)
             except ValueError:
                 raise ExtractorError(f"{self.name}'s reply could not be read. Try again.") from None
             if code in (401, 403) or (code == 400 and body is None):
@@ -168,10 +185,15 @@ class Gemini(ModelExtractor):
         return {"x-goog-api-key": self._key}
 
     def _request(self, text):
+        config: dict = {"responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": SCHEMA}}}
+        # Copying out facts needs little thinking, and less is faster. Models before Gemini 3 refuse this.
+        version = re.match(r"gemini-(\d+)", self.model)
+        if version and int(version[1]) >= 3:
+            config["thinkingConfig"] = {"thinkingLevel": "LOW"}
         return f"/models/{self.model}:generateContent", {
             "systemInstruction": {"parts": [{"text": SYSTEM}]},
             "contents": [{"role": "user", "parts": [{"text": text}]}],
-            "generationConfig": {"responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": SCHEMA}}},
+            "generationConfig": config,
         }
 
     def _text(self, data):
