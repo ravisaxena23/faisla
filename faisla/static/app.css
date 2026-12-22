@@ -13,6 +13,10 @@ button.go{background:var(--green);border-color:var(--green);color:#fff;font-weig
 button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid #6cc3a0;outline-offset:2px}
 .file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:3px solid #6cc3a0}
+#byok,#ask,#have{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center}
+[hidden]{display:none!important}
+input.secret{font:inherit;min-height:42px;width:250px;max-width:100%;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;padding:8px 13px;-webkit-text-security:disc;text-security:disc}
+#model{max-width:260px}
 #error{background:var(--redbg);color:var(--red);padding:11px 14px;border-radius:9px;margin-top:14px}
 .verdict{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:28px}
 .verdict .plan{font-size:27px;font-weight:700;line-height:1.25;letter-spacing:-.015em;margin:8px 0 4px}

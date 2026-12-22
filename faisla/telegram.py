@@ -18,7 +18,7 @@ import httpx
 from pydantic import BaseModel
 
 from .extract.base import Extractor, ExtractorError
-from .extract.gemini import GeminiExtractor
+from .extract.llm import PROVIDERS, ModelExtractor
 from .extract.rules import RulesExtractor
 from .models import Checked, Message
 from .parser import tidy
@@ -164,8 +164,8 @@ class Bot:
             self.send(chat_id, plan_text(r) if command == "faisla" else why_text(r))
 
     def hello(self) -> str:
-        where = ("Naam aur number chhupa kar text Google Gemini ko jaata hai." if self.extractor.name == "gemini"
-                 else "Kisi AI service ko nahi jaate.")
+        where = (f"Naam aur number chhupa kar text {self.extractor.company} ({self.extractor.name}) ko jaata hai."
+                 if isinstance(self.extractor, ModelExtractor) else "Kisi AI service ko nahi jaate.")
         return HELLO.format(days=KEEP_DAYS, where=where)
 
     def send(self, chat_id: int, text: str) -> None:
@@ -210,7 +210,11 @@ def main() -> None:
         sys.exit("TELEGRAM_BOT_TOKEN is not set. Get one from @BotFather and put it in .env.")
     try:
         allowed = {int(c) for c in os.environ.get("TELEGRAM_GROUPS", "").replace(",", " ").split()}
-        extractor: Extractor = GeminiExtractor() if os.environ.get("FAISLA_READER") == "gemini" else RulesExtractor()
+        reader = os.environ.get("FAISLA_READER", "rules")
+        if reader != "rules" and reader not in PROVIDERS:
+            sys.exit("FAISLA_READER must be rules, gemini, claude or gpt.")
+        extractor: Extractor = (RulesExtractor() if reader == "rules" else
+                                PROVIDERS[reader](os.environ.get("FAISLA_KEY", ""), os.environ.get("FAISLA_MODEL", "")))
     except ValueError:
         sys.exit("TELEGRAM_GROUPS must be group IDs separated by commas.")
     except ExtractorError as e:

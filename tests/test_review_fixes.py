@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from faisla.app import app
 from faisla.extract.base import ExtractorError
-from faisla.extract.gemini import MAX_MESSAGES, GeminiExtractor
+from faisla.extract.llm import MAX_MESSAGES, Gemini
 from faisla.extract.rules import RulesExtractor
 from faisla.models import Claim, Message, Rejected
 from faisla.parser import ParseError, parse
@@ -86,7 +86,7 @@ def test_r5_absurd_years_are_a_clear_error():
 def test_r5_gemini_sending_html_is_a_clear_error():
     client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text="<html>")))
     with pytest.raises(ExtractorError):
-        run(LINE + "hi", GeminiExtractor("k", client=client, wait=0))
+        run(LINE + "hi", Gemini("test-key-123", client=client, wait=0))
 
 
 # R6: one long message could hang the app for minutes
@@ -117,5 +117,5 @@ def test_r9_gemini_refuses_more_messages_than_the_limit():
     calls = []
     client = httpx.Client(transport=httpx.MockTransport(lambda r: calls.append(r) or httpx.Response(500)))
     with pytest.raises(ExtractorError, match="fewer days"):
-        run("\n".join([LINE + "hi"] * (MAX_MESSAGES + 1)), GeminiExtractor("k", client=client, wait=0))
+        run("\n".join([LINE + "hi"] * (MAX_MESSAGES + 1)), Gemini("test-key-123", client=client, wait=0))
     assert calls == []

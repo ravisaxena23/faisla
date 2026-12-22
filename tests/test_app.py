@@ -19,11 +19,10 @@ def test_sample_chat_end_to_end():
     assert "Farhan: budget (₹15,000 sahi hai?), dates, Manali ok hai?" in plan["message"]
 
 
-def test_errors_are_plain_and_do_not_fall_back(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+def test_errors_are_plain_and_do_not_fall_back():
     assert web.post("/api/decide", json={"chat": "hello"}).status_code == 422
-    r = web.post("/api/decide", json={"chat": "13/12/26, 21:41 - Asha: hi", "extractor": "gemini"})
-    assert r.status_code == 502 and "GEMINI_API_KEY" in r.json()["detail"]
+    r = web.post("/api/decide", json={"chat": "13/12/26, 21:41 - Asha: hi", "reader": "gpt"})
+    assert r.status_code == 502 and "Add your GPT key" in r.json()["detail"]
 
 
 @pytest.mark.parametrize("nights", [0, 31])

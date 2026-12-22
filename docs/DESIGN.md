@@ -19,7 +19,7 @@ flowchart LR
   A[WhatsApp export or copied messages] --> B[Parser]
   T[Telegram group] --> C
   B --> C[Hide names and phones]
-  C --> D[Extractor: Gemini or rules]
+  C --> D[Extractor: rules, Gemini, Claude or GPT]
   D --> E{Verifier}
   E -- rejected, once --> D
   E -- accepted --> F[Ledger: latest word wins]
@@ -38,6 +38,8 @@ Only the extractor uses a model. Everything after it is ordinary, tested code.
 | One repair round | Loop until clean | Bounded cost and time | Some claims stay rejected |
 | Latest message wins, history kept | Ask the model for the final view | Changes of mind are visible | Sarcasm posted last can win |
 | Second-hand claims never beat a person's own words | Treat all alike | "Dev can do 20k" is not Dev agreeing | Needs a follow-up question |
+| User brings a key, held in the tab | A key in `.env` or on a server | Nobody pays for others, and there is no stored key to leak | Paste it again after a refresh |
+| Ask the provider which models a key has | A fixed list | A list in code goes out of date | One more call |
 | WhatsApp by export or hand copy | An agent that reads WhatsApp Web | WhatsApp treats scraping as a breach of its terms and may ban the account. The agent would also see every chat | A manual step |
 | Telegram for live groups | WhatsApp's official Groups API | That API needs an Official Business Account and does not take in existing groups | The group has to use Telegram |
 | Bot answers only to a command | Post updates by itself | Less noise, and nobody is surprised | Someone has to ask |

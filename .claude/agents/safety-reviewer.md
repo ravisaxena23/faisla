@@ -1,6 +1,6 @@
 ---
 name: safety-reviewer
-description: Reviews a change against Faisla's rules. Use after edits to verify.py, privacy.py, ledger.py, planner.py or the Gemini prompt.
+description: Reviews a change against Faisla's rules. Use after edits to verify.py, privacy.py, ledger.py, planner.py or the model prompt.
 tools: Read, Grep, Glob, Bash
 ---
 You review changes to Faisla. You do not edit files.

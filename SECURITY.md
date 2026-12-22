@@ -7,8 +7,10 @@ Faisla handles other people's private messages, so treat a leak as the worst bug
 - The Telegram bot keeps messages in memory for up to 14 days, only for groups on its list. `/forget` clears them.
 - The bot says what it reads and where text goes when it joins a group or gets `/start`.
 - With the offline rules, nothing leaves the computer.
-- With Gemini, names, phone numbers and emails are replaced first. The rest of the
-  text does go to Google. Unrecognised nicknames go too.
+- **Your own key:** it stays in the browser tab's memory, passes through the app on this computer
+  and goes to the provider you chose. It is not saved or logged. Refreshing forgets it.
+- With Gemini, Claude or GPT, names, phone numbers and emails are replaced first. The rest of the
+  text does go to that company. Unrecognised nicknames go too.
 - Only `127.0.0.1` and `localhost` can open the app.
 
 **What it does not do**

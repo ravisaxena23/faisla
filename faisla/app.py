@@ -1,19 +1,19 @@
-"""Local web app. Chats are handled in memory and never written down."""
+"""Local web app. Chats and keys are used for one request and never written down or logged."""
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Response
 from fastapi import Request as WebRequest
-from fastapi.responses import FileResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .extract.base import Extractor, ExtractorError
-from .extract.gemini import GeminiExtractor
+from .extract.llm import PROVIDERS
 from .extract.rules import RulesExtractor
 from .parser import ParseError
 from .pipeline import Result, run
@@ -41,9 +41,25 @@ async def add_headers(request: WebRequest, call_next) -> Response:
     return response
 
 
+@app.exception_handler(RequestValidationError)
+async def invalid(request: WebRequest, exc: RequestValidationError) -> JSONResponse:
+    # The standard reply repeats what was sent, which can include the key and the chat.
+    return JSONResponse({"detail": "Check the numbers you entered and the size of the chat."}, 422)
+
+
+Provider = Literal["gemini", "claude", "gpt"]
+
+
+class KeyCheck(BaseModel):
+    provider: Provider
+    key: SecretStr = Field(max_length=400)
+
+
 class Request(BaseModel):
     chat: str = Field(max_length=1_000_000)
-    extractor: Literal["rules", "gemini"] = "rules"
+    reader: Literal["rules", "gemini", "claude", "gpt"] = "rules"
+    key: SecretStr = Field(default=SecretStr(""), max_length=400)
+    model: str = Field(default="", max_length=100)
     nights: int = Field(default=3, ge=1, le=30)
     days: int = Field(default=60, ge=1, le=3650)
     people: int | None = Field(default=None, ge=1, le=1024)
@@ -56,15 +72,25 @@ def page() -> FileResponse:
 
 @app.get("/api/status")
 def status() -> dict[str, bool]:
-    return {"gemini": bool(os.environ.get("GEMINI_API_KEY"))}
+    return {"ok": True}
+
+
+@app.post("/api/models")
+def models(req: KeyCheck) -> dict[str, list[str]]:
+    """Check a key by listing the models it can use."""
+    try:
+        return {"models": PROVIDERS[req.provider](req.key.get_secret_value()).models()}
+    except ExtractorError as e:
+        raise HTTPException(502, str(e)) from None
 
 
 @app.post("/api/decide")
 def decide(req: Request) -> Result:
     try:
-        extractor: Extractor = RulesExtractor() if req.extractor == "rules" else GeminiExtractor()
+        extractor: Extractor = (RulesExtractor() if req.reader == "rules"
+                                else PROVIDERS[req.reader](req.key.get_secret_value(), req.model))
         return run(req.chat, extractor, req.nights, req.days, req.people)
     except ParseError as e:
         raise HTTPException(422, str(e)) from e
     except ExtractorError as e:
-        raise HTTPException(502, str(e)) from e
+        raise HTTPException(502, str(e)) from None

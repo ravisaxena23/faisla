@@ -31,7 +31,9 @@ Pick work from `docs/BACKLOG.md`. Read `docs/DESIGN.md` before changing how part
    to a command, or to say what it reads when it joins. It never messages anyone privately first.
 7. **No automatic reading of WhatsApp.** No WhatsApp Web automation and no unofficial clients. WhatsApp
    bans it, and it would see every chat, not only one group. The user exports or copies by hand.
-8. **No silent fallback.** If the model fails, show the error.
+8. **Keys are the user's.** The page keeps a key in tab memory and sends it with each request. Never
+   store it, log it, put it in an address or show a provider's error text, which can repeat it.
+9. **No silent fallback.** If the model fails, show the error.
 
 ## Where things are
 
@@ -40,7 +42,7 @@ Pick work from `docs/BACKLOG.md`. Read `docs/DESIGN.md` before changing how part
 | `faisla/parser.py` | Export text to messages and members | iPhone and Android differ; system lines |
 | `faisla/privacy.py` | Names to P1, P2 | Hindi names, nicknames |
 | `faisla/extract/rules.py` | Offline baseline | Keep it simple. It is a baseline |
-| `faisla/extract/gemini.py` | Prompt, schema, retries, limits | Never tested live in CI |
+| `faisla/extract/llm.py` | Prompt, schema, retries; Gemini, Claude, GPT | Check the provider's docs before changing a request. No live test in CI |
 | `faisla/verify.py` | Claim against message | The safety core |
 | `faisla/ledger.py` | Latest word wins | Own words beat second-hand |
 | `faisla/planner.py` | Options, dates, status, draft | Must stay deterministic |

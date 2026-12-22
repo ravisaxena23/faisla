@@ -1,17 +1,18 @@
 """Score an extractor on hand-labelled synthetic chats.
 
     python -m evals.run --extractor rules
-    GEMINI_API_KEY=... python -m evals.run --extractor gemini
+    python -m evals.run --extractor gemini     (or claude, gpt; asks for the key and does not save it)
 """
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import sys
 from pathlib import Path
 
 from faisla.extract.base import Extractor, ExtractorError
-from faisla.extract.gemini import GeminiExtractor
+from faisla.extract.llm import PROVIDERS
 from faisla.extract.rules import RulesExtractor
 from faisla.models import Claim
 from faisla.parser import parse
@@ -51,14 +52,23 @@ def score(extractor: Extractor, checked: bool = True, progress: bool = False) ->
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--extractor", choices=["rules", "gemini"], default="rules")
+    p.add_argument("--extractor", choices=["rules", *PROVIDERS], default="rules")
+    p.add_argument("--model", default="", help="leave out for the suggested model")
     p.add_argument("--details", action="store_true")
     p.add_argument("--save", help="also write the result to this file")
     a = p.parse_args()
     try:
         # A free key allows few calls a minute, so wait longer between tries.
-        ex: Extractor = RulesExtractor() if a.extractor == "rules" else GeminiExtractor(wait=20)
-        s = score(ex, progress=a.extractor == "gemini")
+        ex: Extractor
+        if a.extractor == "rules":
+            ex = RulesExtractor()
+        else:
+            key = getpass.getpass(f"Paste your {PROVIDERS[a.extractor].name} key. It is not shown or saved: ")
+            ex = PROVIDERS[a.extractor](key, a.model, wait=20)
+            if not a.model:
+                ex.model = ex.models()[0]
+            print(f"Using {ex.model}", file=sys.stderr)
+        s = score(ex, progress=a.extractor != "rules")
     except ExtractorError as e:
         sys.exit(str(e))
     out = [f"{'case':<20}{'right':>7}{'missed':>8}{'wrong':>7}"]

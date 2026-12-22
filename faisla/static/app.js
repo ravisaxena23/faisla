@@ -7,9 +7,26 @@ function el(tag, props = {}, ...kids) {
 }
 const inr = n => '₹' + n.toLocaleString('en-IN');
 const day = d => new Date(d + 'T00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short'});
-const where = () => $('where').textContent = $('reader').value === 'gemini'
-  ? 'Names, phone numbers and emails are replaced before the messages go to Google.'
-  : 'Everything stays on this computer. Rules miss jokes and unusual wording.';
+const READERS = {
+  gemini: {name: 'Gemini', company: 'Google', keys: 'https://aistudio.google.com/apikey'},
+  claude: {name: 'Claude', company: 'Anthropic', keys: 'https://platform.claude.com/settings/keys'},
+  gpt: {name: 'GPT', company: 'OpenAI', keys: 'https://platform.openai.com/api-keys'},
+};
+// Keys live only here, in this tab's memory. Refreshing or closing the page forgets them.
+const mine = {};
+function reader() {
+  const id = $('reader').value, r = READERS[id], got = mine[id];
+  $('byok').hidden = !r;
+  $('ask').hidden = !!got; $('have').hidden = !got;
+  if (!r) return $('where').textContent = 'Everything stays on this computer. Rules miss jokes and unusual wording.';
+  $('getkey').href = r.keys;
+  if (got) {
+    $('model').replaceChildren(...got.models.map(m => new Option(m, m, false, m === got.model)));
+    $('where').textContent = `Names, phone numbers and emails are replaced before the messages go to ${r.company}. ${r.company} may charge your key.`;
+  } else {
+    $('where').textContent = `Your ${r.name} key stays in this tab and goes only to ${r.company}. Refresh the page and it is gone.`;
+  }
+}
 
 let R;
 const name = p => R.members[p] || p;
@@ -88,10 +105,12 @@ function fail(t) { $('error').textContent = t; $('error').hidden = !t; }
 $('go').onclick = async () => {
   fail('');
   if (!$('chat').value.trim()) return fail('Paste a chat or use the sample first.');
+  const id = $('reader').value, got = mine[id];
+  if (READERS[id] && !got) { $('key').focus(); return fail(`Add your ${READERS[id].name} key first, or choose the offline rules.`); }
   $('go').disabled = true; $('go').textContent = 'Reading…';
   try {
     const r = await fetch('/api/decide', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({chat: $('chat').value, extractor: $('reader').value, nights: +$('nights').value,
+      body: JSON.stringify({chat: $('chat').value, reader: $('reader').value, key: got?.key || '', model: got?.model || '', nights: +$('nights').value,
         days: +$('days').value, people: +$('people').value || null})});
     const j = await r.json();
     if (!r.ok) throw Error(typeof j.detail === 'string' ? j.detail : 'Check the numbers you entered and the size of the chat.');
@@ -101,8 +120,31 @@ $('go').onclick = async () => {
 };
 $('sample').onclick = async () => { $('chat').value = await (await fetch('/static/sample.txt')).text(); $('people').value = 5; $('go').click(); };
 $('file').onchange = async e => { if (e.target.files[0]) $('chat').value = await e.target.files[0].text(); };
-$('reader').onchange = where; where();
-fetch('/api/status').then(r => r.json()).then(s => { if (!s.gemini) { const o = $('reader').options[1]; o.disabled = true; o.textContent = 'Gemini (set GEMINI_API_KEY)'; } });
+$('reader').onchange = () => { fail(''); $('key').value = ''; reader(); };
+$('model').onchange = () => { mine[$('reader').value].model = $('model').value; };
+$('forget').onclick = () => { delete mine[$('reader').value]; reader(); $('key').focus(); };
+$('key').onkeydown = e => { if (e.key === 'Enter') $('use').click(); };
+$('use').onclick = async () => {
+  const id = $('reader').value, key = $('key').value.trim();
+  fail('');
+  if (!key) return fail('Paste your key first.');
+  $('use').disabled = true; $('use').textContent = 'Checking…';
+  try {
+    const r = await fetch('/api/models', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({provider: id, key})});
+    const j = await r.json();
+    if (!r.ok) throw Error(j.detail);
+    mine[id] = {key, models: j.models, model: j.models[0]};
+    $('key').value = '';
+  } catch (e) { fail(e.message); }
+  $('use').disabled = false; $('use').textContent = 'Use key';
+  reader();
+};
+// Some browsers put typed text and choices back after a refresh or the Back button.
+addEventListener('pageshow', e => {
+  if (e.persisted) return location.reload();
+  $('key').value = ''; $('reader').value = 'rules'; reader();
+});
+reader();
 // Reads the clipboard only when clicked. The browser asks for permission the first time.
 $('copied').onclick = async () => {
   let text = '';

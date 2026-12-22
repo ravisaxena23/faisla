@@ -42,6 +42,12 @@ missing person. The second says everyone agrees. Now write your own lines, such 
 
 It ends with "Everything passed."
 
+## 4. A model with your own key (optional)
+
+On the page, set **Reader** to Gemini, Claude or GPT, paste your key and press **Use key**. Pick a
+model and click **Find the decision**. Refresh: the key is gone. Your provider may charge a little.
+Use the sample chat for this, not a real one.
+
 ## Try to break it
 
 These are known to fail. More are listed in the README.

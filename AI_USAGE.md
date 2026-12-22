@@ -5,7 +5,7 @@
 | Tool | Model | Used for |
 |---|---|---|
 | Claude app | Claude Opus 5.6 | Design, code, tests, evals and docs |
-| Gemini API | gemini-3.8-flash (default) | Reads the chat inside the product. Not run live yet |
+| Gemini, Claude and GPT APIs | Chosen by the user | Read the chat inside the product, with the user's own key. Not run live yet |
 
 No MCP servers or other integrations are configured in this repo.
 
@@ -25,6 +25,8 @@ No MCP servers or other integrations are configured in this repo.
 ## Where a person changed the plan
 
 - Ravi asked for a direct connection, so live groups and copied messages were added.
+- Ravi rejected a key saved in `.env` and asked for the key on the page, forgotten on refresh, with a
+  choice of provider and model.
 - Ravi asked for an agent that reads WhatsApp Web. Claude declined because WhatsApp bans it, and built
   hand copying and the Telegram bot instead.
 
@@ -39,7 +41,7 @@ No MCP servers or other integrations are configured in this repo.
 | "Farhan ka budget 15k" was credited to the sender | End-to-end test on the sample chat | Read who the fact is about |
 | Members who never wrote were left out, so a plan could look agreed | Code review with hostile chats | Real group size needed. Eight more findings are in `docs/REVIEW.md` |
 
-The Gemini request format was taken from Google's current docs, not from the
+The three request formats were taken from each provider's current docs, not from the
 model's memory.
 
 ## How the output was checked
@@ -50,7 +52,7 @@ model's memory.
 - A code and security review that reproduced each problem before fixing it. It was done by the same AI.
 - The page was opened in Chrome at desktop and phone widths, and given a chat with HTML in it.
 
-**Not checked:** live Gemini output, real chats, and anything labelled by a person
+**Not checked:** live model output, real chats, and anything labelled by a person
 other than the AI that wrote the code.
 
 ## Session history

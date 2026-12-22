@@ -25,11 +25,10 @@ What it gets wrong: the sarcastic "5 lakh" budget, "wah Goa in New Year" read as
 yes, "Goa nahi, Manali theek hai" read as no to both, and the injected 90,000,
 which lands on the person who typed it and nobody else.
 
-## Gemini
+## Gemini, Claude and GPT
 
-**Not run yet.** The request, retries and repair round are tested against a fake
-server. Run `python -m evals.run --extractor gemini --details` with a key and
-paste the output here.
+**Not run yet.** The requests, retries and repair round are tested against fake servers.
+Run `python3 start.py score gemini` (or `claude`, `gpt`) and paste the output here.
 
 ## Attacks on the verifier
 

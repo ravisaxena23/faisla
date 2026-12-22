@@ -21,13 +21,14 @@ python3 start.py test    # run every check
 On a Mac you can also double-click `start.command`.
 On Windows, use `py start.py`. For a guided 5-minute test, see [docs/TESTING.md](docs/TESTING.md).
 
-To read chats with Gemini:
+### Use a better reader with your own key
 
-```bash
-python3 start.py key       # asks for the key and saves it in .env, which git ignores
-python3 start.py gemini    # scores Gemini on the evals
-python3 start.py           # Gemini can now be chosen on the page
-```
+On the page, set **Reader** to Gemini, Claude or GPT and paste your key. The page checks it,
+lists the models it can use and suggests a low-cost one. The key is held in that browser tab
+only. Refresh, and it is gone. Your provider may charge for use.
+
+To compare models on the evals: `python3 start.py score gemini` (or `claude`, `gpt`). It asks
+for the key and does not save it.
 
 Never put a key in a chat, an issue or a commit. If one gets out, delete it at Google and make a new one.
 
@@ -53,8 +54,8 @@ messages sent after it joined and while it is running, or up to a day before it 
 
 1. **Read** the Android or iPhone export.
 2. **Hide** names, phone numbers and emails.
-3. **Extract** claims such as "P3's budget is 15,000, message 42" with Gemini or offline rules.
-4. **Verify** each claim against the message it cites. Gemini gets one retry for failures.
+3. **Extract** claims such as "P3's budget is 15,000, message 42" with offline rules, Gemini, Claude or GPT.
+4. **Verify** each claim against the message it cites. A model gets one retry for failures.
 5. **Settle** changes of mind: the latest word wins, and nobody can overrule a person's own words.
 6. **Plan** in ordinary code, then draft a message for the group.
 
@@ -63,10 +64,10 @@ The model never decides anything. See [docs/DESIGN.md](docs/DESIGN.md).
 ## What does not work yet
 
 - The verifier cannot tell a yes from a no (0 of 16 caught). See [docs/EVALS.md](docs/EVALS.md).
-- Gemini and Telegram have been tested only against fake servers.
+- Gemini, Claude, GPT and Telegram have been tested only against fake servers.
 - Copying was tested with text in WhatsApp Web's usual layout, not on a live WhatsApp account.
 - The offline rules miss sarcasm and mixed sentences, and know only 18 places.
-- Nicknames that match no part of a member's name are sent to Gemini as they are.
+- Nicknames that match no part of a member's name are sent to the model as they are.
 - An export may not show every member, so you have to enter the group size.
 - Voice notes, photos and polls are skipped. The page says how many.
 - It treats a quoted cost as the whole trip cost.

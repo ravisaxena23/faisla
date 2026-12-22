@@ -4,9 +4,8 @@
     python3 start.py chat    try the group bot in this window, no Telegram needed
     python3 start.py test    run every check and the evals
 
-With a Gemini key:
-    python3 start.py key     save the key in .env on this computer
-    python3 start.py gemini  score Gemini on the evals
+With your own key, which it asks for and does not save:
+    python3 start.py score gemini     score a model on the evals (or claude, gpt)
 
 With a Telegram bot token in .env:
     python3 start.py bot     run the group bot
@@ -14,7 +13,6 @@ With a Telegram bot token in .env:
 On Windows use "py start.py". The first run needs the internet to install packages.
 """
 # Kept to old Python syntax, so an old Python can say what is wrong.
-import getpass
 import hashlib
 import os
 import shutil
@@ -108,18 +106,6 @@ def read_env():
     return found
 
 
-def save_key():
-    key = getpass.getpass("Paste the Gemini key and press Enter. It will not be shown: ").strip()
-    if len(key) < 20 or any(c.isspace() for c in key):
-        sys.exit("That does not look like a key. Nothing was saved.")
-    old = ENV if os.path.exists(ENV) else os.path.join(ROOT, ".env.example")
-    with open(old) as f:
-        lines = [x for x in f.read().splitlines() if not x.startswith("GEMINI_API_KEY=")]
-    with os.fdopen(os.open(ENV, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
-        f.write("\n".join(["GEMINI_API_KEY=" + key] + lines) + "\n")
-    print("Saved in .env on this computer. Next: python3 start.py gemini")
-
-
 def run(*args):
     try:
         return subprocess.call([PY] + list(args), cwd=ROOT, env=dict(read_env(), **dict(os.environ, PYTHONUTF8="1")))
@@ -129,14 +115,15 @@ def run(*args):
 
 def main():
     what = sys.argv[1] if len(sys.argv) > 1 else "web"
-    if what not in ("web", "chat", "test", "key", "gemini", "bot"):
+    if what not in ("web", "chat", "test", "score", "bot"):
         sys.exit(__doc__)
-    if what == "key":
-        return save_key()
+    if what == "score" and (len(sys.argv) < 3 or sys.argv[2] not in ("gemini", "claude", "gpt")):
+        sys.exit("Say which one:  python3 start.py score gemini   (or claude, gpt)")
     use_new_python()
     install()
-    if what == "gemini":
-        sys.exit(run("-m", "evals.run", "--extractor", "gemini", "--details", "--save", "evals/gemini-result.txt"))
+    if what == "score":
+        which = sys.argv[2]
+        sys.exit(run("-m", "evals.run", "--extractor", which, "--details", "--save", "evals/%s-result.txt" % which))
     if what == "bot":
         sys.exit(run("-m", "faisla.telegram"))
     if what == "chat":
