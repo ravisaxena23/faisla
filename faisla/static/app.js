@@ -12,7 +12,8 @@ const READERS = {
   claude: {name: 'Claude', company: 'Anthropic', keys: 'https://platform.claude.com/settings/keys'},
   gpt: {name: 'GPT', company: 'OpenAI', keys: 'https://platform.openai.com/api-keys'},
 };
-const OLD = 'Faisla was updated but the old copy is still running. Stop it in the terminal with Ctrl+C, start it again and refresh this page. Your key was not sent anywhere.';
+const VERSION = '4';
+const OLD = 'Faisla was updated but the old copy is still running. Stop it in the terminal with Ctrl+C, start it again and refresh this page.';
 // Keys live only here, in this tab's memory. Refreshing or closing the page forgets them.
 const mine = {};
 function reader() {
@@ -108,6 +109,7 @@ $('go').onclick = async () => {
   if (!$('chat').value.trim()) return fail('Paste a chat or use the sample first.');
   const id = $('reader').value, got = mine[id];
   if (READERS[id] && !got) { $('key').focus(); return fail(`Add your ${READERS[id].name} key first, or choose the offline rules.`); }
+  if (!await current()) return fail(OLD);
   const stop = new AbortController(), began = Date.now();
   const tick = () => { const s = Math.round((Date.now() - began) / 1000); $('go').textContent = s < 2 ? 'Reading…' : `Reading… ${s}s`; };
   $('go').disabled = true; $('stop').hidden = false; $('stop').onclick = () => stop.abort(); tick();
@@ -151,6 +153,11 @@ addEventListener('pageshow', e => {
   $('key').value = ''; $('reader').value = 'rules'; reader();
 });
 reader();
+// An update changes the files, but a server that is already running keeps its old code.
+const current = async () => {
+  try { return (await (await fetch('/api/status')).json()).version === VERSION; } catch { return true; }
+};
+current().then(ok => { if (!ok) fail(OLD); });
 // Reads the clipboard only when clicked. The browser asks for permission the first time.
 $('copied').onclick = async () => {
   let text = '';

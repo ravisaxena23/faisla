@@ -69,8 +69,8 @@ class ModelExtractor:
     can_repair = True
 
     def __init__(self, key: str, model: str = "", client: httpx.Client | None = None, wait: float = 2.0,
-                 patience: float = 75):
-        """patience is the most seconds one question may take, retries included."""
+                 patience: float = 75, total: float = 150):
+        """patience is the most seconds one question may take, retries included, and total is for all of them."""
         key = key.strip()
         if not key:
             raise ExtractorError(f"Add your {self.name} key first, or choose the offline reader.")
@@ -82,6 +82,7 @@ class ModelExtractor:
         self._key = key
         self.client = client or httpx.Client()
         self.wait, self.patience = wait, patience
+        self.ends = time.monotonic() + total
 
     # Filled in by each provider
     def _headers(self) -> dict[str, str]:
@@ -143,22 +144,28 @@ class ModelExtractor:
         """The provider's own error text is never shown, because it can repeat part of the key."""
         began, code = time.monotonic(), 0
         for attempt in range(3):
-            left = self.patience - (time.monotonic() - began)
+            left = min(self.patience - (time.monotonic() - began), self.ends - time.monotonic())
             if left <= 1:
                 break
             code = 0
             asked = time.monotonic()
             try:
-                r = self.client.request(method, self.base + path, json=body, headers=self._headers(),
-                                        timeout=httpx.Timeout(left, connect=min(left, 10)))
-                code = r.status_code
+                with self.client.stream(method, self.base + path, json=body, headers=self._headers(),
+                                        timeout=httpx.Timeout(left, connect=min(left, 10))) as r:
+                    # httpx's timeout restarts with every byte, so a slow drip needs its own check.
+                    parts = []
+                    for part in r.iter_bytes():
+                        parts.append(part)
+                        if time.monotonic() - asked > left:
+                            raise httpx.ReadTimeout("slow")
+                    code = r.status_code
                 self._note(f"HTTP {code}", asked)
                 if code == 200:
-                    return r.json()
+                    return json.loads(b"".join(parts))
             except httpx.ReadTimeout:
                 self._note("no answer", asked)
-                raise ExtractorError(f"{self.name} took longer than {self.patience:.0f} seconds. "
-                                     "Try again, or choose a faster model.") from None
+                raise ExtractorError(f"{self.name} did not finish in {time.monotonic() - began:.0f} seconds. "
+                                     "Try another model, or look back over fewer days.") from None
             except httpx.HTTPError as e:
                 self._note(type(e).__name__, asked)
             except ValueError:
@@ -171,6 +178,8 @@ class ModelExtractor:
                 raise ExtractorError(f"{self.name} refused the request (HTTP {code}). Try another model.")
             if attempt < 2:
                 time.sleep(self.wait * 2**attempt)
+        if self.ends - time.monotonic() <= 1:
+            raise ExtractorError(f"{self.name} did not finish in time. Try another model, or look back over fewer days.")
         if code == 429:
             raise ExtractorError(f"{self.name} says this key is over its limit or out of credit (HTTP 429).")
         raise ExtractorError(f"{self.name} is not answering (HTTP {code}). Try later." if code

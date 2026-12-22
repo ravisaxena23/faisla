@@ -1,5 +1,6 @@
 """All three providers against a fake server. No live call is made."""
 import json
+import time
 
 import httpx
 import pytest
@@ -168,7 +169,7 @@ def test_a_provider_that_never_answers_is_given_up_on_once(which):
         calls.append(request.extensions["timeout"]["read"])
         raise httpx.ReadTimeout("slow")
     ex = PROVIDERS[which](KEY, client=httpx.Client(transport=httpx.MockTransport(hang)), wait=0, patience=30)
-    with pytest.raises(ExtractorError, match="longer than 30 seconds"):
+    with pytest.raises(ExtractorError, match="did not finish"):
         run(CHAT, ex)
     assert len(calls) == 1 and calls[0] <= 30
 
@@ -189,3 +190,28 @@ def test_a_failed_repair_keeps_what_was_already_checked(which):
 def test_gemini_thinks_less_where_the_model_allows_it(model, low):
     body = PROVIDERS["gemini"](KEY, model)._request("x")[1]
     assert (body["generationConfig"].get("thinkingConfig") == {"thinkingLevel": "LOW"}) is low
+
+
+def test_a_reply_that_drips_and_a_long_chat_both_end_on_time():
+    class Drip(httpx.SyncByteStream):
+        def __iter__(self):
+            while True:
+                time.sleep(0.05)
+                yield b" "
+    ex = PROVIDERS["gemini"](KEY, wait=0, patience=1.3, client=httpx.Client(transport=httpx.MockTransport(
+        lambda r: httpx.Response(200, stream=Drip()))))
+    began = time.monotonic()
+    with pytest.raises(ExtractorError, match="did not finish"):
+        run(CHAT, ex)
+    assert time.monotonic() - began < 3
+
+    ex, sent = fake("gemini", reply("gemini"))
+    ex.ends = time.monotonic()
+    with pytest.raises(ExtractorError, match="in time"):
+        run(CHAT, ex)
+    assert sent == []
+
+
+def test_page_and_server_versions_match():
+    page = web.get("/static/app.js").text
+    assert f"const VERSION = '{web.get('/api/status').json()['version']}'" in page

@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, SecretStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import VERSION
 from .extract.base import Extractor, ExtractorError
 from .extract.llm import PROVIDERS
 from .extract.rules import RulesExtractor
@@ -71,8 +72,9 @@ def page() -> FileResponse:
 
 
 @app.get("/api/status")
-def status() -> dict[str, bool]:
-    return {"ok": True}
+def status() -> dict[str, str]:
+    """The page compares this with its own version to notice an old copy still running."""
+    return {"version": VERSION}
 
 
 @app.post("/api/models")

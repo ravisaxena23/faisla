@@ -66,5 +66,5 @@ expected. Never post a real chat.
 | "Could not install the packages" | Check the internet connection, or a company proxy |
 | The browser blocked the clipboard | Paste into the box and click **Find the decision** |
 | "Not Found" after an update | Stop the app with Ctrl+C, start it again and refresh the page |
-| A model takes long | It gives up after 75 seconds. The terminal shows what each call did |
+| A model takes long | It gives up after 75 seconds a question, or 150 in all. The terminal shows what each call did |
 | Something else | Delete the `.venv` folder and run the command again |
