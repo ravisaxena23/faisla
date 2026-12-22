@@ -103,3 +103,19 @@ $('sample').onclick = async () => { $('chat').value = await (await fetch('/stati
 $('file').onchange = async e => { if (e.target.files[0]) $('chat').value = await e.target.files[0].text(); };
 $('reader').onchange = where; where();
 fetch('/api/status').then(r => r.json()).then(s => { if (!s.gemini) { const o = $('reader').options[1]; o.disabled = true; o.textContent = 'Gemini (set GEMINI_API_KEY)'; } });
+// Reads the clipboard only when clicked. The browser asks for permission the first time.
+$('copied').onclick = async () => {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); }
+  catch { return fail('The browser blocked the clipboard. Click in the box and paste instead.'); }
+  if (!/^\[\d{1,2}:\d{2}.*\] .+: /m.test(text)) return fail('No WhatsApp messages are copied. Select several messages in WhatsApp Web and copy them first.');
+  $('chat').value = ($('chat').value.trimEnd() + '\n' + text).trimStart();
+  $('go').click();
+};
+// Drop an exported .txt anywhere on the page.
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', async e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f) { $('chat').value = await f.text(); $('go').click(); }
+});

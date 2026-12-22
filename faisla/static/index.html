@@ -10,10 +10,11 @@
 <body>
 <main>
 <h1>What did the group decide?</h1>
-<p class="dim">Paste a WhatsApp export. Tap any answer to see the message it came from.</p>
-<textarea id="chat" aria-label="WhatsApp export" placeholder="13/12/26, 9:15 pm - Asha: mera budget max 15k hai"></textarea>
+<p class="dim">Add a WhatsApp export, or open <a href="https://web.whatsapp.com" target="_blank" rel="noopener noreferrer">WhatsApp Web</a>, select the messages, copy them and come back here. Tap any answer to see the message it came from.</p>
+<textarea id="chat" aria-label="WhatsApp messages" placeholder="13/12/26, 9:15 pm - Asha: mera budget max 15k hai"></textarea>
 <div class="bar">
   <button class="go" id="go">Find the decision</button>
+  <button id="copied">Add copied messages</button>
   <label class="file">Open export<input type="file" id="file" accept=".txt"></label>
   <button id="sample">Use sample chat</button>
   <label>People in the group <input type="number" id="people" min="1" max="1024"></label>

@@ -59,6 +59,12 @@ def gather(messages: list[Message], extractor: Extractor) -> tuple[list[Checked]
 
 def run(text: str, extractor: Extractor, nights: int = 3, days: int = 60, people: int | None = None) -> Result:
     messages, members, warnings = parse(text)
+    return decide(messages, members, warnings, extractor, nights, days, people)
+
+
+def decide(messages: list[Message], members: list[str], warnings: list[str], extractor: Extractor,
+           nights: int = 3, days: int = 60, people: int | None = None) -> Result:
+    """The same steps for any source of messages."""
     # A group's export can hold last year's trip too.
     cutoff = messages[-1].ts - timedelta(days=days)
     recent = [m for m in messages if m.ts >= cutoff]

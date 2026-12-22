@@ -143,11 +143,11 @@ def make_plan(ledger: Ledger, nights: int = 3, people: int | None = None) -> Pla
 
     notes: list[str] = []
     if people is None:
-        notes.append(f"The export shows {len(stands)} people. Enter the real group size to check nobody is missing.")
+        notes.append(f"The chat shows {len(stands)} people. Enter the real group size to check nobody is missing.")
     elif people > len(stands):
-        notes.append(f"{people - len(stands)} of {people} people never appear in the export. Ask them directly.")
+        notes.append(f"{people - len(stands)} of {people} people never appear in the chat. Ask them directly.")
     elif people < len(stands):
-        notes.append(f"The export shows {len(stands)} people, more than the {people} you entered.")
+        notes.append(f"The chat shows {len(stands)} people, more than the {people} you entered.")
 
     status: Literal["ready", "waiting", "blocked"]
     if problems:
