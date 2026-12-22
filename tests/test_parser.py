@@ -18,7 +18,7 @@ def test_multiline_system_and_media_lines():
         "13/12/26, 21:43 - Dev: <Media omitted>"
     )
     assert [m.text for m in msgs] == ["line one\nline two: with colon"]
-    assert "Skipped 1" in warnings[0]
+    assert "skipped: 1" in warnings[0]
 
 
 def test_month_first_is_detected_and_ambiguity_is_reported():

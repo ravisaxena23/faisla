@@ -62,5 +62,5 @@ def parse(text: str) -> tuple[list[Message], list[str]]:
     if not messages:
         raise ParseError("The export has no text messages.")
     if skipped:
-        warnings.append(f"Skipped {skipped} photos, voice notes or deleted messages. Anything agreed there is missing.")
+        warnings.append(f"Photos, voice notes and deleted messages skipped: {skipped}. Anything agreed there is missing.")
     return messages, warnings
