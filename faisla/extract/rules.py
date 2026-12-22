@@ -16,6 +16,7 @@ _COST = re.compile(r"per head|per person|\bpp\b|padega|padegi|lagega|kharcha", r
 _VETO = re.compile(r"\b(nahi|nahin|mat|no|not|skip|never)\b", re.I)
 _BUSY = re.compile(r"\b(nahi|nahin|not|busy|office|shaadi|exam)\b", re.I)
 _FREE = re.compile(r"\b(free|available|leave|chhutti|chutti|aa sakt[aie]|can come)\b", re.I)
+_ABOUT = re.compile(r"\b(P\d+) (?:ka|ki|ke|ko)\b")  # "P2 ka budget": the fact is about P2, not the sender
 _RANGE = re.compile(rf"\b(\d{{1,2}})\s*{_MONTH}?\s*(?:se|to|-|–)\s*(\d{{1,2}})(?!\s*k\b)\s*{_MONTH}?", re.I)
 _UNTIL = re.compile(rf"\b(\d{{1,2}})\s*{_MONTH}?\s*(?:tak|ke pehle)\b", re.I)
 _AFTER = re.compile(rf"\b(\d{{1,2}})\s*{_MONTH}?\s*(?:ke baad|onwards)", re.I)
@@ -46,7 +47,8 @@ class RulesExtractor:
 
     def _one(self, m: Message) -> list[Claim]:
         text, sent = m.text, m.ts.date()
-        base = dict(person=m.sender, message_id=m.id, quote=text)
+        about = _ABOUT.search(text)
+        base = dict(person=about[1] if about else m.sender, message_id=m.id, quote=text)
         places = [p for p in PLACES if re.search(rf"\b{p}\b", text, re.I)]
         big = [a for a in amounts(text) if a >= 1000]
         out: list[Claim] = []

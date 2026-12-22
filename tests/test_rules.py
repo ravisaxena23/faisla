@@ -16,3 +16,9 @@ def test_dates_work_with_and_without_a_month(text, start, end):
     m = Message(id=1, ts=datetime(2026, 12, 13), sender="P1", text=text)
     [c] = RulesExtractor().extract([m])
     assert (c.kind, c.start, c.end) == ("available", start, end)
+
+
+def test_a_fact_about_someone_else_is_not_given_to_the_sender():
+    m = Message(id=1, ts=datetime(2026, 12, 13), sender="P1", text="P2 ka budget 15k hai")
+    [c] = RulesExtractor().extract([m])
+    assert (c.person, c.amount) == ("P2", 15000)
