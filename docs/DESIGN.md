@@ -1,0 +1,54 @@
+# Design
+
+## Problem
+
+Ten friends try to settle a New Year trip on WhatsApp. Budgets, dates and vetoes
+are all in the chat, spread over hundreds of Hinglish messages, and people change
+their minds. Nobody can say what has been agreed or who still has to answer.
+
+## Why it needs a system
+
+A single "summarise this chat" prompt gives a fluent answer that cannot be
+checked. It may give one person's budget to another, miss a change of mind, or
+treat silence as a yes. Someone then books on it.
+
+## Flow
+
+```mermaid
+flowchart LR
+  A[WhatsApp export] --> B[Parser]
+  B --> C[Hide names and phones]
+  C --> D[Extractor: Gemini or rules]
+  D --> E{Verifier}
+  E -- rejected, once --> D
+  E -- accepted --> F[Ledger: latest word wins]
+  F --> G[Planner: dates, budget, vetoes]
+  G --> H[Proposal, open questions, draft message]
+```
+
+Only the extractor uses a model. Everything after it is ordinary, tested code.
+
+## Decisions
+
+| Decision | Alternative | Why | Cost |
+|---|---|---|---|
+| Model extracts claims, code plans | Model writes the plan | Same chat gives the same plan, and each step can be tested | More code, fixed claim types |
+| Every claim carries a message id and an exact quote | Trust the model | Made-up facts can be caught by a string check | A correct but paraphrased claim is lost |
+| One repair round | Loop until clean | Bounded cost and time | Some claims stay rejected |
+| Latest message wins, history kept | Ask the model for the final view | Changes of mind are visible | Sarcasm posted last can win |
+| Second-hand claims never beat a person's own words | Treat all alike | "Dev can do 20k" is not Dev agreeing | Needs a follow-up question |
+| Export file | Live WhatsApp bot | No unofficial API, no account risk, no standing access to a chat | Manual export |
+| No database | Save chats | The safest private chat is one we never stored | No history between runs |
+
+## Privacy
+
+Members become P1, P2 and so on before a model call, and phone numbers and emails
+are masked. Nicknames that match no member name are **not** caught. Chats are held
+in memory for one request only.
+
+## At larger scale
+
+- Long chats: chunks run one by one today; run them in parallel with a rate limit.
+- Repeat runs: process only messages after the last id and merge into a stored ledger.
+- Many groups: queue the extraction, keep the planner in-process.
+- Quality: sample rejected claims for human review and add them to the evals.
