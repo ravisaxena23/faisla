@@ -33,8 +33,8 @@ def score(extractor: Extractor, checked: bool = True) -> dict:
     rows = []
     for path in sorted(CASES.glob("*.json")):
         case = json.loads(path.read_text(encoding="utf-8"))
-        messages, _ = parse(case["chat"])
-        al = Aliases(messages)
+        messages, members, _ = parse(case["chat"])
+        al = Aliases(members)
         hidden = al.hide_all(messages)
         claims = [g.claim for g in gather(hidden, extractor)[0]] if checked else extractor.extract(hidden)
         got = {_key(_named(c, al)) for c in claims}

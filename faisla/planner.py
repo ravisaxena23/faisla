@@ -31,6 +31,7 @@ class Plan(BaseModel):
     options: list[Option]
     window: Window | None
     problems: list[str]
+    notes: list[str]
     questions: dict[str, list[str]]
     message: str
 
@@ -77,7 +78,7 @@ def _options(ledger: Ledger) -> list[Option]:
             wants=[p for p, k in said.items() if k == "want"],
             vetoes=[p for p, k in said.items() if k == "veto"],
             over_budget=[p for p, s in ledger.stands.items()
-                         if cost and s.budget and s.confirmed(s.budget) and s.budget.claim.amount < cost],
+                         if cost and s.budget and s.confirmed(s.budget) and (s.budget.claim.amount or 0) < cost],
         ))
     # Fewest people shut out first, then most support, then known and lower cost.
     return sorted(out, key=lambda o: (len(set(o.vetoes) | set(o.over_budget)), -len(o.wants),
@@ -89,18 +90,20 @@ def rupees(n: int) -> str:
     if len(s) <= 3:
         return "₹" + s
     head, tail = s[:-3], s[-3:]
-    parts = []
+    parts: list[str] = []
     while head:
         parts.insert(0, head[-2:])
         head = head[:-2]
-    return "₹" + ",".join(parts + [tail])
+    return "₹" + ",".join([*parts, tail])
 
 
 def _span(w: Window) -> str:
     return f"{w.start.day} {w.start:%b} to {w.end.day} {w.end:%b}"
 
 
-def make_plan(ledger: Ledger, nights: int = 3) -> Plan:
+def make_plan(ledger: Ledger, nights: int = 3, people: int | None = None) -> Plan:
+    """people is the real group size. Without it a plan is never ready, because an export
+    only shows members who wrote something or were added while it was running."""
     stands = list(ledger.stands.values())
     options = _options(ledger)
     window = _best_window(stands, nights)
@@ -110,7 +113,8 @@ def make_plan(ledger: Ledger, nights: int = 3) -> Plan:
 
     if top:
         if top.vetoes:
-            problems.append(f"{', '.join(top.vetoes)} said no to {top.name}, and no other option shuts out fewer people.")
+            problems.append(f"{', '.join(top.vetoes)} said no to {top.name}, "
+                            "and no other option shuts out fewer people.")
         for p in top.over_budget:
             b = ledger.stands[p].budget.claim.amount  # type: ignore[union-attr]
             problems.append(f"{top.name} costs {rupees(top.cost or 0)} but {p}'s limit is {rupees(b or 0)}.")
@@ -137,17 +141,27 @@ def make_plan(ledger: Ledger, nights: int = 3) -> Plan:
         if ask:
             questions[s.person] = ask
 
+    notes: list[str] = []
+    if people is None:
+        notes.append(f"The export shows {len(stands)} people. Enter the real group size to check nobody is missing.")
+    elif people > len(stands):
+        notes.append(f"{people - len(stands)} of {people} people never appear in the export. Ask them directly.")
+    elif people < len(stands):
+        notes.append(f"The export shows {len(stands)} people, more than the {people} you entered.")
+
+    status: Literal["ready", "waiting", "blocked"]
     if problems:
         status = "blocked"
-    elif top is None or top.cost is None or window is None or questions:
+    elif top is None or top.cost is None or window is None or questions or notes:
         status = "waiting"
     else:
         status = "ready"
-    return Plan(status=status, options=options, window=window, problems=problems, questions=questions,
-                message=_draft(top, window, problems, questions))
+    return Plan(status=status, options=options, window=window, problems=problems, notes=notes, questions=questions,
+                message=_draft(top, window, problems, questions, status == "ready"))
 
 
-def _draft(top: Option | None, window: Window | None, problems: list[str], questions: dict[str, list[str]]) -> str:
+def _draft(top: Option | None, window: Window | None, problems: list[str], questions: dict[str, list[str]],
+           ready: bool) -> str:
     head = [top.name] if top else ["Jagah abhi tay nahi"]
     head.append(_span(window) if window else "dates abhi tay nahi")
     head.append(f"{rupees(top.cost)} per person" if top and top.cost else "kharcha pata karna hai")
@@ -156,6 +170,6 @@ def _draft(top: Option | None, window: Window | None, problems: list[str], quest
         lines += ["", "Ye sort karna hai:"] + [f"- {p}" for p in problems]
     if questions:
         lines += ["", "Inka jawab chahiye:"] + [f"- {p}: {', '.join(q)}" for p, q in questions.items()]
-    if not problems and not questions and top and top.cost and window:
+    if ready:
         lines.append("Sab ok hai. Book karein?")
     return "\n".join(lines)

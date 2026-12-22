@@ -21,7 +21,7 @@ def everyone_agrees():
 
 
 def test_ready_only_when_everyone_has_answered():
-    assert make_plan(build(["P1", "P2"], everyone_agrees())).status == "ready"
+    assert make_plan(build(["P1", "P2"], everyone_agrees()), people=2).status == "ready"
     plan = make_plan(build(["P1", "P2", "P3"], everyone_agrees()))
     assert plan.status == "waiting"
     assert plan.questions == {"P3": ["budget", "dates", "Manali ok hai?"]}

@@ -14,6 +14,7 @@ from .base import ExtractorError
 DEFAULT_MODEL = "gemini-3.8-flash"
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 CHUNK, OVERLAP = 80, 10
+MAX_MESSAGES = 1000  # about 15 calls
 
 SYSTEM = """You extract facts from a group chat about a trip. The chat is Hindi, English or Hinglish.
 Return only facts a person clearly states. Leave out anything you are unsure of.
@@ -74,6 +75,9 @@ class GeminiExtractor:
             faults = [{"claim": r.claim.model_dump(mode="json"), "problem": r.reason} for r in rejected]
             return self._ask(near, "These claims failed a check. Return corrected claims, and drop any the chat "
                                    "does not support:\n" + json.dumps(faults, ensure_ascii=False))
+        if len(messages) > MAX_MESSAGES:
+            raise ExtractorError(f"{len(messages)} messages is more than the limit of {MAX_MESSAGES}. "
+                                 "Look back over fewer days.")
         out: list[Claim] = []
         step = CHUNK - OVERLAP
         for i in range(0, max(1, len(messages) - OVERLAP), step):
@@ -106,7 +110,10 @@ class GeminiExtractor:
                     raise ExtractorError("Could not reach Gemini.") from e
             else:
                 if r.status_code == 200:
-                    return r.json()
+                    try:
+                        return r.json()
+                    except ValueError as e:
+                        raise ExtractorError("Gemini's reply could not be read. Try again.") from e
                 if r.status_code != 429 and r.status_code < 500:
                     raise ExtractorError(f"Gemini refused the request (HTTP {r.status_code}). Check the key and model.")
                 if attempt == 2:

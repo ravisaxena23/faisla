@@ -4,8 +4,11 @@ from __future__ import annotations
 import re
 
 from .models import Checked, Claim, Message, Rejected
+from .privacy import _WORD
 
-_NUMBER = re.compile(r"(?<!\w)(?<!\d[.,])(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|hazaa?r|thousand|lakhs?|lacs?)?(?![a-z\d])", re.I)
+# Lengths are bounded so that a wall of digits is neither slow nor too big to convert.
+_NUMBER = re.compile(r"(?<!\w)(?<!\d[.,])(\d{1,9}(?:,\d{2,3}){0,3}(?:\.\d{1,3})?)"
+                     r" ?(k|hazaa?r|thousand|lakhs?|lacs?)?(?![a-z\d])", re.I)
 _SCALE = {"k": 1000, "h": 1000, "t": 1000, "l": 100_000}
 
 
@@ -16,7 +19,7 @@ def _norm(s: str) -> str:
 def amounts(text: str) -> set[int]:
     """Every amount written in text: 15k, 15,000, 1.5 lakh. In "12-15k" both are thousands."""
     out: set[int] = set()
-    text = re.sub(r"(\d+)\s*(?:-|to|se)\s*(\d+)\s*k\b", r"\1k \2k", text, flags=re.I)
+    text = re.sub(r"(?<!\d)(\d{1,4}) ?(?:-|to|se) ?(\d{1,4}) ?k\b", r"\1k \2k", " ".join(text.split()), flags=re.I)
     for num, unit in _NUMBER.findall(text):
         value = float(num.replace(",", ""))
         out.add(round(value * (_SCALE[unit[0].lower()] if unit else 1)))
@@ -24,11 +27,12 @@ def amounts(text: str) -> set[int]:
 
 
 def _days(text: str) -> set[int]:
-    return {int(d) for d in re.findall(r"(?<![\d,.])(\d{1,2})(?:st|nd|rd|th)?(?![\d,]|\.\d|\s*k\b)", text, re.I)}
+    return {int(d) for d in re.findall(r"(?<![\d,.])(\d{1,2})(?:st|nd|rd|th)?(?![\d,]|\.\d| ?k\b)", " ".join(text.split()), re.I)}
 
 
-def _mentions(person: str, text: str) -> bool:
-    return re.search(rf"(?<!\w){re.escape(person)}(?!\w)", text, re.I) is not None
+def _mentions(word: str, text: str) -> bool:
+    """True when word appears as a whole word, so Goa is not found in "goals"."""
+    return re.search(rf"(?<!{_WORD}){re.escape(word)}(?!{_WORD})", text, re.I) is not None
 
 
 def check(claim: Claim, messages: dict[int, Message]) -> Checked | Rejected:
@@ -59,7 +63,7 @@ def check(claim: Claim, messages: dict[int, Message]) -> Checked | Rejected:
     if claim.kind in ("want", "veto", "cost"):
         if not claim.option:
             return no("no option given")
-        if claim.option.lower() not in msg.text.lower():
+        if not _mentions(claim.option, msg.text):
             return no("option is not named in the message")
     if claim.kind in ("available", "unavailable"):
         if not (claim.start or claim.end):

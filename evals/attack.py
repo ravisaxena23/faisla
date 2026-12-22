@@ -42,9 +42,8 @@ def main() -> None:
     kept = true = 0
     for path in sorted(CASES.glob("*.json")):
         case = json.loads(path.read_text(encoding="utf-8"))
-        messages, _ = parse(case["chat"])
+        messages, senders, _ = parse(case["chat"])
         by_id = {m.id: m for m in messages}
-        senders = list(dict.fromkeys(m.sender for m in messages))
         for e in case["expected"]:
             good = Claim(**e, quote=by_id[e["message_id"]].text)
             true += 1

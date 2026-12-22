@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from datetime import timedelta
 
 from pydantic import BaseModel
 
@@ -50,18 +51,25 @@ def gather(messages: list[Message], extractor: Extractor) -> tuple[list[Checked]
         known = {c.claim.model_dump_json(exclude={"quote"}) for c in good}
         more, still_bad = check_all([c for c in fixed if c.model_dump_json(exclude={"quote"}) not in known], messages)
         good += more
-        bad += still_bad
+        corrected = {(c.claim.message_id, c.claim.kind) for c in more}
+        bad = [r for r in bad if (r.claim.message_id, r.claim.kind) not in corrected] + still_bad
         step("Repair", f"{len(more)} more accepted after one retry")
     return good, bad, steps
 
 
-def run(text: str, extractor: Extractor, nights: int = 3) -> Result:
-    messages, warnings = parse(text)
-    aliases = Aliases(messages)
+def run(text: str, extractor: Extractor, nights: int = 3, days: int = 60, people: int | None = None) -> Result:
+    messages, members, warnings = parse(text)
+    # A group's export can hold last year's trip too.
+    cutoff = messages[-1].ts - timedelta(days=days)
+    recent = [m for m in messages if m.ts >= cutoff]
+    if len(recent) < len(messages):
+        warnings.append(f"Older than {days} days and ignored: {len(messages) - len(recent)} messages.")
+    messages = recent
+    aliases = Aliases(members)
     hidden = aliases.hide_all(messages)
     good, bad, steps = gather(hidden, extractor)
     ledger = build(list(aliases.to_name), good)
-    plan = make_plan(ledger, nights)
+    plan = make_plan(ledger, nights, people)
     plan.message = aliases.show(plan.message)
     plan.problems = [aliases.show(p) for p in plan.problems]
     return Result(members=aliases.to_name, messages=messages, ledger=ledger, plan=plan, rejected=bad,
