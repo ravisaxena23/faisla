@@ -30,6 +30,8 @@ function cell(facts, cols, old = []) {
   const td = el('td');
   if (!facts.length) { td.append(el('span', {className: 'none', textContent: 'No answer yet'})); return td; }
   facts.forEach(c => {
+    // Repeating or confirming the same answer is not a change.
+    const changed = old.filter(o => say(o) !== say(c));
     const b = el('button', {className: 'fact', textContent: say(c)});
     b.setAttribute('aria-expanded', 'false');
     b.onclick = () => {
@@ -44,7 +46,7 @@ function cell(facts, cols, old = []) {
       row.after(proof);
     };
     td.append(el('div', {}, b, c.second_hand ? el('span', {className: 'note', textContent: 'Said by someone else'}) : null,
-      old.length ? el('span', {className: 'note', textContent: 'Changed from ' + old.map(say).join(', ')}) : null));
+      changed.length ? el('span', {className: 'note', textContent: 'Changed from ' + changed.map(say).join(', ')}) : null));
   });
   return td;
 }
